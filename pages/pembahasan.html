@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembahasan Soal – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="navbar-logo">S</div><span class="navbar-name">Siap<span>Lulus</span></span></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+        <a href="tryout.html" class="sidebar-link"><span class="icon">📝</span> Try Out</a>
+        <a href="ebook.html" class="sidebar-link"><span class="icon">📚</span> Download E-Book</a>
+        <a href="pembahasan.html" class="sidebar-link active"><span class="icon">🔍</span> Pembahasan Soal</a>
+        <a href="program30.html" class="sidebar-link"><span class="icon">📅</span> Program 30 Hari</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Profil Saya</a>
+        <a href="statistik.html" class="sidebar-link"><span class="icon">📊</span> Statistik Nilai</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user" id="sidebarUser"></div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">🔍 Pembahasan Soal Step-by-Step</span>
+      </div>
+      <div class="topbar-actions">
+        <div id="topbarAvatar" class="sidebar-user-avatar" style="cursor:pointer">?</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- PLAN BANNER -->
+      <div id="planBanner" style="display:none;margin-bottom:1.5rem"></div>
+
+      <!-- FILTER TABS -->
+      <div style="margin-bottom:1.5rem">
+        <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:0.3rem">Pelajari Cara Mengerjakan Setiap Bentuk Soal</h2>
+        <p style="font-size:0.85rem;color:var(--gray-500)">Pembahasan detail langkah demi langkah. Pilih kategori dan bentuk soal yang ingin dipelajari.</p>
+      </div>
+
+      <div class="tabs" data-tab-group="pem" style="margin-bottom:1.5rem">
+        <button class="tab-btn active" data-tab="pem-tiu" onclick="switchTab('pem','pem-tiu')">📐 TIU (20 Jenis)</button>
+        <button class="tab-btn" data-tab="pem-twk" onclick="switchTab('pem','pem-twk')">🏛️ TWK</button>
+        <button class="tab-btn" data-tab="pem-tkp" onclick="switchTab('pem','pem-tkp')">🧠 TKP</button>
+      </div>
+
+      <!-- TIU PEMBAHASAN -->
+      <div class="tab-panel active" id="pem-tiu" data-tab-group="pem">
+        <div id="tiuPembList"></div>
+      </div>
+      <!-- TWK PEMBAHASAN -->
+      <div class="tab-panel" id="pem-twk" data-tab-group="pem">
+        <div id="twkPembList"></div>
+      </div>
+      <!-- TKP PEMBAHASAN -->
+      <div class="tab-panel" id="pem-tkp" data-tab-group="pem">
+        <div id="tkpPembList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+const PEMBAHASAN_TIU = [
+  {
+    no: 1, title: 'Deret Angka dan Huruf', icon: '🔢',
+    desc: 'Temukan pola lompatan yang menghubungkan setiap suku, lalu tentukan suku berikutnya.',
+    cara: ['Bandingkan selisih antarsuku (apakah bertambah, berlipat dua, atau bertingkat).', 'Jika deret huruf: konversi huruf ke nomor urut abjad (A=1, B=2, ...).', 'Jika deret gabungan 2 huruf (misal: EB, HE): analisis huruf pertama dan kedua secara terpisah.'],
+    contoh: 'EB, HE, KH, NK, ...',
+    langkah: ['Huruf pertama: E(5) → H(8) → K(11) → N(14). Pola selalu bertambah +3. Suku berikutnya: N + 3 = Q.', 'Huruf kedua: B(2) → E(5) → H(8) → K(11). Pola juga selalu bertambah +3. Suku berikutnya: K + 3 = N.', 'Gabungkan: Q dan N menghasilkan QN.', '✅ Jawaban: QN'],
+    trik: '💡 Trik Cepat: Cek opsi huruf pertama dulu (Q) untuk mengeliminasi 3 opsi salah seketika.'
+  },
+  {
+    no: 2, title: 'Suku ke-n (Barisan & Deret)', icon: '📊',
+    desc: 'Menentukan nilai suku ke-n dari barisan aritmetika atau geometri.',
+    cara: ['Tentukan jenis barisan: aritmetika (beda b tetap) atau geometri (rasio r tetap).', 'Rumus Aritmetika: Un = a + (n−1)b. Rumus Geometri: Un = a · r^(n−1).', 'Manfaatkan selisih antar dua suku yang diketahui tanpa perlu menghitung nilai a lebih dulu.'],
+    contoh: 'Barisan aritmetika, U₂=14, U₅=23. Cari U₁₇.',
+    langkah: ['Beda (b): (U₅ − U₂) ÷ (5 − 2) = (23 − 14) ÷ 3 = 9 ÷ 3 = 3.', 'Lompat langsung dari U₅ ke U₁₇ (selisih 12 suku): U₁₇ = U₅ + 12b.', 'U₁₇ = 23 + (12 × 3) = 23 + 36 = 59.', '✅ Jawaban: 59'],
+    trik: '💡 Trik Cepat: Jangan buang waktu mencari suku pertama a jika bisa langsung melompat dari suku yang ada (U₁₇ = U₅ + 12b).'
+  },
+  {
+    no: 3, title: 'Analogi Angka Kotak / Matriks', icon: '🔲',
+    desc: 'Mencari aturan operasi matematika tersembunyi pada pola baris, kolom, atau sudut matriks kotak.',
+    cara: ['Ambil kotak/kelompok angka pertama yang sudah lengkap isinya.', 'Cari pola: biasanya angka tengah atau pojok merupakan hasil operasi baris/kolom (penjumlahan, perkalian, atau kuadrat).', 'Terapkan aturan yang sama pada kotak yang memuat tanda tanya.'],
+    contoh: 'Kotak 1: [3, 5 → 12]. Kotak 2: [4, 6 → 20]. Kotak 3: [5, 4 → ?]',
+    langkah: ['Analisis Kotak 1: 3 × (5 − 1) = 3 × 4 = 12.', 'Uji ke Kotak 2: 4 × (6 − 1) = 4 × 5 = 20 (Sesuai!).', 'Terapkan ke Kotak 3: 5 × (4 − 1) = 5 × 3 = 15.', '✅ Jawaban: 15'],
+    trik: '💡 Trik Cepat: Pola kotak paling umum adalah A × (B − 1) atau (A + B) × C.'
+  },
+  {
+    no: 4, title: 'Analogi Angka', icon: '🧮',
+    desc: 'Mencari hubungan aritmetika antara pasangan angka pertama, lalu menerapkannya pada pasangan kedua.',
+    cara: ['Cari kelipatan terdekat: kalikan angka pertama dengan konstanta tertentu.', 'Hitung selisihnya: apakah perlu ditambah (+) atau dikurangi (−).', 'Terapkan rumus tersebut ke pasangan sebelah kanan.'],
+    contoh: '11 : 28 = 12 : ...',
+    langkah: ['Coba kelipatan: 11 × 3 = 33. Selisih ke 28 adalah 33 − 5 = 28. Pola: (n × 3) − 5.', 'Terapkan ke angka 12: (12 × 3) − 5 = 36 − 5 = 31.', '✅ Jawaban: 31'],
+    trik: '💡 Trik Cepat: 11 ke 28 kira-kira 2,5 kali. 12 × 2,5 = 30 (jawaban sekitar 31).'
+  },
+  {
+    no: 5, title: 'Hitung Cepat & Aljabar', icon: '⚡',
+    desc: 'Menggunakan sifat distributif dan rumus identitas kuadrat untuk menyederhanakan perhitungan.',
+    cara: ['Rumus selisih dua kuadrat: a² − b² = (a − b)(a + b).', 'Kuadrat bilangan berakhiran 5: puluhan dikali (puluhan + 1) lalu diakhiri angka 25.', 'Faktorkan bilangan yang sama agar tidak menghitung perkalian besar.'],
+    contoh: '99² − 14² = ...',
+    langkah: ['Gunakan rumus: a² − b² = (a − b)(a + b).', '(99 − 14)(99 + 14) = 85 × 113.', 'Hitung cepat: (85 × 100) + (85 × 13) = 8.500 + 1.105 = 9.605.', '✅ Jawaban: 9.605'],
+    trik: '💡 Trik Cepat: Angka satuan 99² adalah 1. Angka satuan 14² adalah 6. Satuan hasil: 11 − 6 = 5. Pilihan hanya yang berekor 5.'
+  },
+  {
+    no: 6, title: 'Hitungan Numerik & Persentase', icon: '🔢',
+    desc: 'Soal persentase, proporsi, akar kuadrat, dan perbandingan senilai.',
+    cara: ['Gunakan perbandingan senilai saat menghitung dua persentase dari basis yang sama.', 'Jangan mencari nilai basisnya jika yang ditanyakan adalah persentase lain.', 'Ubah persentase menjadi pecahan sederhana (75% = 3/4, 25% = 1/4).'],
+    contoh: '45% dari suatu bilangan = 225. Berapa 75% dari bilangan itu?',
+    langkah: ['Perbandingan langsung: (75% / 45%) × 225.', 'Sederhanakan pecahan 75/45 = 5/3.', '(5/3) × 225 = 5 × 75 = 375.', '✅ Jawaban: 375'],
+    trik: '💡 Trik Cepat: 75% adalah 5/3 dari 45%. Langsung kalikan 225 dengan 5/3 tanpa mencari bilangan asal.'
+  },
+  {
+    no: 7, title: 'Pecahan dan Desimal', icon: '🥧',
+    desc: 'Operasi campuran penjumlahan, pengurangan, dan pembagian pecahan serta angka desimal.',
+    cara: ['Ubah seluruh pecahan biasa ke bentuk desimal jika angka penyebutnya mudah (per 4, 10, 20, 100).', 'Kelompokkan angka-angka bernilai positif terlebih dahulu.', 'Kerjakan operasi dalam kurung sebelum perkalian/pembagian.'],
+    contoh: '0,45 − 0,125 + 13/20 = ...',
+    langkah: ['Konversi 13/20 = 65/100 = 0,65.', 'Jumlahkan desimal positif: 0,45 + 0,65 = 1,10.', 'Kurangkan dengan 0,125: 1,100 − 0,125 = 0,975.', '✅ Jawaban: 0,975'],
+    trik: '💡 Trik Cepat: 13/20 kalikan 5 atas-bawah = 65/100 = 0,65.'
+  },
+  {
+    no: 8, title: 'Soal Cerita Matematika (Jarak & Papasan)', icon: '📖',
+    desc: 'Soal cerita tentang kecepatan, waktu papasan, selisih jam keberangkatan, dan debit.',
+    cara: ['Hitung jarak yang sudah ditempuh kendaraan pertama sebelum kendaraan kedua mulai jalan.', 'Kurangkan jarak awal dengan jarak tempuh awal untuk mendapat sisa jarak bersama.', 'Waktu berpapasan = Sisa Jarak ÷ (V₁ + V₂).'],
+    contoh: 'Kota P–Q berjarak 340 km. Mobil dari P berangkat pukul 08.00 (40 km/jam). Motor dari Q berangkat pukul 09.00 (60 km/jam). Bertemu pukul berapa?',
+    langkah: ['Dalam 1 jam (08.00–09.00) mobil sudah menempuh: 1 × 40 = 40 km.', 'Sisa jarak yang harus ditempuh bersama: 340 − 40 = 300 km.', 'Kecepatan gabungan saling mendekat: 40 + 60 = 100 km/jam.', 'Waktu tempuh papasan: 300 ÷ 100 = 3 jam setelah pukul 09.00.', 'Waktu pertemuan: 09.00 + 3 jam = Pukul 12.00.', '✅ Jawaban: 12.00'],
+    trik: '💡 Trik Cepat: V_relatif = 40 + 60 = 100 km/jam. Dari 300 km sisa langsung dibagi 100 = 3 jam.'
+  },
+  {
+    no: 9, title: 'Hubungan X dan Y (Tabel Kolom Nilai)', icon: '📈',
+    desc: 'Mencari relasi persamaan linear atau perbandingan nilai antara variabel kolom x dan y.',
+    cara: ['Cari gradien kemiringan: m = (y₂ − y₁) ÷ (x₂ − x₁).', 'Tentukan fungsi linear y = mx + c.', 'Substitusikan nilai x yang ditanyakan ke dalam fungsi.', 'Format pilihan jawaban disajikan dalam bentuk kolom nilai (x │ y).'],
+    contoh: 'Data Tabel: (3, 11), (5, 19), (6, 23). Berapa nilai y untuk x = 12? Pilihan berbentuk kolom: [ Nilai x = 12 ╎ Nilai y = 47 ]',
+    langkah: ['Gradien m = (19 − 11) ÷ (5 − 3) = 8 ÷ 2 = 4.', 'Konstanta c: 11 = 4(3) + c → c = −1. Rumus: y = 4x − 1.', 'Masukkan x = 12: y = 4(12) − 1 = 48 − 1 = 47.', '✅ Jawaban Kolom: Nilai x = 12 ╎ Nilai y = 47'],
+    trik: '💡 Trik Cepat: Setiap x naik 1, y selalu naik 4. Dari x=6 (y=23) ke x=12 (naik 6 langkah x), y bertambah 6 × 4 = 24. 23 + 24 = 47.'
+  },
+  {
+    no: 10, title: 'Perbandingan Kuantitatif (Kolom P vs Q)', icon: '⚖️',
+    desc: 'Membandingkan besaran nilai pada Kolom P dan Kolom Q (P > Q, P < Q, atau P = Q).',
+    cara: ['Sederhanakan masing-masing nilai Kolom P dan Kolom Q ke bentuk pecahan paling sederhana.', 'Ubah ke pecahan berpenyebut sama atau ubah ke desimal.', 'Bandingkan nilai akhirnya.', 'Pilihan disajikan dalam format kolom hubungan.'],
+    contoh: 'Tabel Perbandingan: Kolom P = 4/6 + 1/9 vs Kolom Q = 1/4 + 3/6. Manakah hubungan yang benar?',
+    langkah: ['Sederhanakan P: 4/6 = 2/3. P = 2/3 + 1/9 = 6/9 + 1/9 = 7/9 ≈ 0,778.', 'Sederhanakan Q: 3/6 = 1/2. Q = 1/4 + 1/2 = 3/4 = 0,750.', 'Bandingkan kedua kolom: 0,778 > 0,750.', '✅ Jawaban Kolom: P > Q ╎ P lebih besar dari Q'],
+    trik: '💡 Trik Cepat: 7/9 vs 3/4 → Kali silang: 7 × 4 = 28 vs 9 × 3 = 27. Karena 28 > 27, maka P > Q.'
+  },
+  {
+    no: 11, title: 'Analisis Data Tabel (Baris & Kolom)', icon: '📋',
+    desc: 'Membaca, mengelompokkan, dan menghitung persentase atau total data dari tabel numerik.',
+    cara: ['Fokus hanya pada baris atau kolom yang diminta dalam pertanyaan soal.', 'Gunakan teknik pembulatan untuk penjumlahan cepat.', 'Rumus persentase kenaikan: [(Baru − Lama) / Lama] × 100%.'],
+    contoh: 'Tabel Produksi: Kabupaten S per periode = 200, 580, 660, 120. Pilihan kolom: [ Kabupaten S ╎ Total 1.560 ton ]',
+    langkah: ['Ambil data baris Kab. S: 200 + 580 + 660 + 120.', 'Pasangkan agar bulat: (200 + 580) = 780; (660 + 120) = 780.', 'Total = 780 + 780 = 1.560 ton.', '✅ Jawaban Kolom: Kabupaten S ╎ Total 1.560 ton'],
+    trik: '💡 Trik Cepat: Jangan baca seluruh tabel, langsung cari kata kunci baris yang ditanya di narasi.'
+  },
+  {
+    no: 12, title: 'Deret Angka dalam Bentuk Tabel (Multi-Kolom)', icon: '🗂️',
+    desc: 'Menemukan pola baris horizontal atau kolom vertikal pada tabel angka multi-variabel.',
+    cara: ['Periksa terlebih dahulu pola horizontal baris dari kiri ke kanan.', 'Jika tidak cocok, periksa pola vertikal kolom dari atas ke bawah.', 'Cari selisih konstan atau pengali antar sel.'],
+    contoh: 'Tabel Deret: Baris 1 (24, 28, 32, X) dan Baris 2 (3, 6, 12, Y). Tentukan nilai kolom X dan Y!',
+    langkah: ['Pola Baris 1: penambahan konstan +4. Nilai X = 32 + 4 = 36.', 'Pola Baris 2: perkalian konstan ×2. Nilai Y = 12 × 2 = 24.', 'Pasangan nilai kolom: X = 36 dan Y = 24.', '✅ Jawaban Kolom: Nilai X = 36 ╎ Nilai Y = 24'],
+    trik: '💡 Trik Cepat: Jika angka meningkat teratur, hampir selalu pola selisih tetap aritmetika.'
+  },
+  {
+    no: 13, title: 'Kecukupan Data (Data Sufficiency)', icon: '🔎',
+    desc: 'Menilai apakah pernyataan (1) dan (2) cukup secara matematis untuk menjawab pertanyaan.',
+    cara: ['Uji Pernyataan (1) SAJA: Apakah bisa menghasilkan satu jawaban pasti?', 'Uji Pernyataan (2) SAJA secara independen.', 'Jika belum cukup, baru uji gabungan (1) dan (2) bersama-sama.'],
+    contoh: 'x dan y bilangan bulat positif <= 15. Berapa x?\n(1) x² = 4\n(2) x + 4y = 62',
+    langkah: ['Pernyataan (1): x² = 4. Karena x bulat positif, x PASTI = 2 (satu nilai tunggal). CUKUP.', 'Pernyataan (2): x + 4y = 62. Nilai x bisa 2 (y=15) atau 6 (y=14). Tidak tunggal. TIDAK CUKUP.', 'Kesimpulan: Pernyataan (1) SAJA cukup, (2) SAJA tidak cukup.', '✅ Jawaban: Opsi A'],
+    trik: '💡 Trik Cepat: Perhatikan kata kunci "bulat positif" karena langsung mengeliminasi nilai negatif.'
+  },
+  {
+    no: 14, title: 'Argumen dan Logika Kebenaran', icon: '🧠',
+    desc: 'Menentukan nilai kebenaran suatu pernyataan (pasti benar, mungkin benar, atau salah).',
+    cara: ['Anggap semua premis bernilai 100% BENAR secara deduktif.', 'Buat diagram himpunan lingkaran Venn.', 'Jika simpulan selalu berlaku dalam seluruh kemungkinan diagram, maka simpulan PASTI BENAR.'],
+    contoh: 'Premis: Sebagian penulis adalah guru. Semua guru adalah ilmuwan. Simpulan: Sebagian penulis adalah ilmuwan.',
+    langkah: ['Ada himpunan bagian penulis yang berprofesi sebagai guru.', 'Karena seluruh guru adalah ilmuwan, maka penulis yang menjadi guru pasti ilmuwan.', 'Simpulan tersebut bernilai PASTI BENAR.', '✅ Jawaban: Pasti Benar'],
+    trik: '💡 Trik Cepat: Aturan silogisme: Sebagian + Semua = Sebagian.'
+  },
+  {
+    no: 15, title: 'Silogisme Kategorial', icon: '⭕',
+    desc: 'Menarik kesimpulan sah dari premis mayor dan minor menggunakan kaidah silogisme baku.',
+    cara: ['Periksa kuantor: "Semua", "Sebagian", "Tidak ada".', 'Dua premis partikular ("sebagian") tidak menghasilkan kesimpulan sah.', 'Dua premis negatif ("tidak ada / bukan") tidak menghasilkan kesimpulan sah.'],
+    contoh: 'Tidak ada guru yang perenang. Tidak ada perenang yang pengusaha. Kesimpulan?',
+    langkah: ['Premis 1 negatif (Guru bukan perenang). Premis 2 negatif (Perenang bukan pengusaha).', 'Menurut hukum silogisme, dua premis negatif tidak dapat ditarik simpulan yang pasti benar.', 'Guru bisa pengusaha ataupun bukan pengusaha.', '✅ Jawaban: Tidak ada kesimpulan yang pasti benar'],
+    trik: '💡 Trik Cepat: Jika dua premis diawali kata "Tidak ada", langsung pilih opsi "Tidak dapat disimpulkan".'
+  },
+  {
+    no: 16, title: 'Analisis Pernyataan (Implikasi)', icon: '⛓️',
+    desc: 'Menyusun rantai implikasi sebab-akibat (Modus Ponens, Tollens, dan Silogisme Hipotetik).',
+    cara: ['Tuliskan dalam simbol: p → q (jika p maka q).', 'Silogisme hipotetik: jika p → q dan q → r, maka p → r.', 'Modus Tollens: p → q dan ~q, maka ~p.'],
+    contoh: 'Premis 1: Jika tidak macet, maka jadwal tidak ditunda. Premis 2: Jika jadwal tidak ditunda, jalanan basah.',
+    langkah: ['Rantai implikasi: Tidak macet → Jadwal tidak ditunda → Jalanan basah.', 'Simpulan: Jika tidak macet, maka jalanan basah.', '✅ Jawaban: Jika tidak macet, maka jalanan basah'],
+    trik: '💡 Trik Cepat: Hubungkan suku depan pernyataan pertama dengan suku belakang pernyataan kedua.'
+  },
+  {
+    no: 17, title: 'Penalaran Analitis (Urutan & Posisi)', icon: '🔗',
+    desc: 'Menyusun urutan peringkat, bangku antrean, atau denah berdasarkan petunjuk bertahap.',
+    cara: ['Gambar 5 slot kosong [1] [2] [3] [4] [5].', 'Isi posisi yang sudah bernilai pasti (misal: Citra nomor 5).', 'Gunakan petunjuk pengelompokan berdampingan [Budi, Eko].', 'Cek syarat eliminasi batas.'],
+    contoh: 'Lima orang (Budi, Citra, Eko, Fajar, Hasan). Citra posisi 5. Budi tepat di depan Eko. Satu orang antara Budi dan Fajar. Fajar bukan posisi 1 atau 5. Eko posisi berapa?',
+    langkah: ['Citra = [5]. Sisa kursi 1, 2, 3, 4.', 'Budi tepat di depan Eko → [Budi, Eko] di kursi [2, 3].', 'Fajar di kursi 4 (selisih 1 kursi dari Budi). Hasan di kursi 1.', 'Urutan: Hasan (1), Budi (2), Eko (3), Fajar (4), Citra (5).', 'Eko berada di posisi 3.', '✅ Jawaban: Posisi 3'],
+    trik: '💡 Trik Cepat: Selalu mulai dari posisi absolut dan blok nama yang harus berdampingan.'
+  },
+  {
+    no: 18, title: 'Optimasi Biaya dan Laba', icon: '💰',
+    desc: 'Mencari pengeluaran terendah (biaya minimum) atau keuntungan tertinggi dari beberapa pilihan kapasitas.',
+    cara: ['Hitung tarif per unit kapasitas untuk melihat mana armada yang paling efisien.', 'Uji kombinasi kapasitas terbesar yang mencukupi muatan.', 'Bandingkan total harga dari setiap skenario yang mungkin.'],
+    contoh: '92 paket. Pick-up (25 paket, Rp390rb), Sedang (40 paket, Rp560rb), Besar (50 paket, Rp740rb). Biaya sewa minimum?',
+    langkah: ['Hitung biaya sewa 2 Truk Besar: 50 + 50 = 100 paket (cukup). Biaya: 2 × Rp740.000 = Rp1.480.000.', 'Kombinasi 1 Besar + 1 Sedang + 1 Pick-up: 115 paket. Biaya: 740 + 560 + 390 = Rp1.690.000.', 'Biaya termurah adalah menyewa 2 Truk Besar seharga Rp1.480.000.', '✅ Jawaban: Rp1.480.000'],
+    trik: '💡 Trik Cepat: Biasanya memilih 2 unit kapasitas terbesar sekaligus lebih murah dibanding menyewa 3 unit armada campur.'
+  },
+  {
+    no: 19, title: 'Analogi Verbal', icon: '📝',
+    desc: 'Mengidentifikasi relasi fungsi, klasifikasi, tempat kerja, atau sebab-akibat antar kata.',
+    cara: ['Buat kalimat baku yang menghubungkan kata kiri dan kata kanan.', 'Gunakan struktur kalimat yang sama persis pada pasangan kata pilihan.', 'Perhatikan urutan posisi (jangan sampai terbalik subjek dan objek).'],
+    contoh: 'BULAN : SATELIT = BUMI : ...',
+    langkah: ['Hubungan kalimat: "Bulan adalah jenis/golongan Satelit alami."', 'Terapkan ke kata Bumi: "Bumi adalah jenis/golongan Planet."', '✅ Jawaban: Planet'],
+    trik: '💡 Trik Cepat: Pastikan kategori jenis bendanya setara: Satelit (klasifikasi benda langit) → Planet (klasifikasi benda langit).'
+  },
+  {
+    no: 20, title: 'Figural & Pola Gambar', icon: '🖼️',
+    desc: 'Mengidentifikasi transformasi gambar seperti rotasi derajat, pencerminan, atau penambahan elemen.',
+    cara: ['Fokus hanya pada SATU penanda gambar (misal titik hitam atau garis tebal).', 'Lihat pergerakan rotasinya: apakah 45°, 90°, atau 180° searah/berlawanan jarum jam.', 'Cek perubahan atribut lain (warna hitam/putih, jumlah sisi segi-n).'],
+    contoh: 'Serial gambar titik berputar di tiap sudut persegi.',
+    langkah: ['Gambar 1: titik di kiri atas.', 'Gambar 2: bergeser ke kanan atas (+90° searah jarum jam).', 'Gambar 3: kanan bawah (+90°). Gambar 4: kiri bawah (+90°).', 'Gambar 5: kembali berputar +90° ke posisi awal yaitu Kiri Atas.', '✅ Jawaban: Pojok Kiri Atas'],
+    trik: '💡 Trik Cepat: Jangan analisis seluruh gambar sekaligus! Ambil satu objek kecil dan ikuti rotasinya.'
+  }
+];
+
+const PEMBAHASAN_TWK = [
+  {
+    no: 1, title: 'Nasionalisme & Integritas', icon: '🦅',
+    desc: 'Pemahaman tentang rasa cinta tanah air, chauvinisme, etos ASN BerAKHLAK, dan pencegahan gratifikasi.',
+    cara: ['Pahami perbedaan Nasionalisme sehat vs Chauvinisme (fanatisme sempit merendahkan bangsa lain).', 'Kuasai 9 Nilai Integritas KPK: Jujur, Peduli, Mandiri, Disiplin, Tanggung Jawab, Kerja Keras, Sederhana, Berani, Adil.', 'Gratifikasi wajib dilaporkan ke KPK dalam waktu 30 hari kerja.'],
+    contoh: 'Nasionalisme berlebihan yang memandang rendah bangsa lain disebut ...',
+    langkah: ['Chauvinisme adalah bentuk cinta tanah air sempit dan agresif.', 'Patriotisme adalah kerelaan berkorban untuk bangsa.', '✅ Jawaban: Chauvinisme'],
+    trik: '💡 Trik Cepat: Opsi yang mengandung makna merendahkan bangsa lain selalu merujuk pada istilah Chauvinisme.'
+  },
+  {
+    no: 2, title: 'Pilar Negara – Pancasila & Sejarah', icon: '🏛️',
+    desc: 'Sejarah perumusan dasar negara, BPUPKI, PPKI, butir-butir pengamalan sila 1 sampai 5, serta lambang Garuda.',
+    cara: ['1 Juni 1945: Pidato Soekarno (Hari Lahir Pancasila).', '22 Juni 1945: Piagam Jakarta oleh Panitia Sembilan.', '18 Agustus 1945: PPKI resmi mengesahkan Pancasila dalam Pembukaan UUD 1945.', 'Hafal lambang: Bintang (Sila 1), Rantai (Sila 2), Pohon Beringin (Sila 3), Kepala Banteng (Sila 4), Padi & Kapas (Sila 5).'],
+    contoh: 'Pancasila ditetapkan sebagai dasar negara bersamaan pengesahan UUD 1945 pada ...',
+    langkah: ['PPKI bersidang dan mengesahkan UUD 1945 pada tanggal 18 Agustus 1945.', '✅ Jawaban: 18 Agustus 1945'],
+    trik: '💡 Trik Cepat: Pembeda utama: 1 Juni adalah lahirnya gagasan nama, sedangkan 18 Agustus adalah pengesahan yuridis formal.'
+  },
+  {
+    no: 3, title: 'UUD 1945 & Sistem Ketatanegaraan', icon: '📜',
+    desc: 'Pasal-pasal krusial UUD 1945 (Amandemen I-IV: 1999–2002), kewenangan MK, MA, KY, DPR, DPD, dan BPK.',
+    cara: ['Pasal 1: (1) Negara Kesatuan Republik, (2) Kedaulatan rakyat, (3) Negara hukum.', 'Pasal 27(3) & 30(1): Upaya pembelaan negara dan hankamneg.', 'Pasal 33(3): Bumi, air, dan kekayaan alam dikuasai negara.', 'Pasal 24C: Kewenangan Mahkamah Konstitusi menguji UU terhadap UUD 1945.'],
+    contoh: 'Lembaga yang berwenang menguji undang-undang terhadap UUD 1945 adalah ...',
+    langkah: ['Mahkamah Konstitusi (MK) memegang kewenangan Judicial Review UU terhadap UUD 1945 (Pasal 24C).', 'Mahkamah Agung (MA) menguji peraturan di bawah UU terhadap UU.', '✅ Jawaban: Mahkamah Konstitusi'],
+    trik: '💡 Trik Cepat: Pengujian UU terhadap UUD = MK. Peraturan di bawah UU = MA.'
+  },
+  {
+    no: 4, title: 'Bela Negara & Ketahanan Nasional', icon: '🛡️',
+    desc: 'Konsep bela negara militer dan non-militer, Trigatra, Pancagatra, dan Sishankamrata.',
+    cara: ['Bela negara dalam keadaan damai diwujudkan melalui pengabdian profesi, taat pajak, dan melestarikan budaya.', 'Trigatra (Aspek Alamiah): Geografi, Demografi, Kekayaan Alam.', 'Pancagatra (Aspek Sosial): Ideologi, Politik, Ekonomi, Sosial Budaya, Pertahanan Keamanan.'],
+    contoh: 'Gatra alamiah dalam Trigatra Ketahanan Nasional meliputi ...',
+    langkah: ['Trigatra terdiri dari 3 aspek fisik alamiah: Geografi, Demografi, dan Sumber Kekayaan Alam.', '✅ Jawaban: Geografi, demografi, dan sumber kekayaan alam'],
+    trik: '💡 Trik Cepat: Ingat akronim GDK: Geografi, Demografi, Kekayaan Alam.'
+  },
+  {
+    no: 5, title: 'Bahasa Indonesia (PUEBI & Kalimat Efektif)', icon: '📖',
+    desc: 'Kosakata baku sesuai KBBI, ejaan tanda baca, dan prinsip kehematan kata dalam kalimat efektif.',
+    cara: ['Hilangkan pleonasme (pemborosan kata): "para peserta-peserta" → salah; "para peserta" → benar.', 'Hafal kata baku sering keluar: Kualitas (bukan kwalitas), Analisis (bukan analisa), Nasihat (bukan nasehat), Praktik (bukan praktek).'],
+    contoh: 'Manakah penulisan kata baku yang benar?',
+    langkah: ['Kata yang benar menurut KBBI adalah "kualitas" dengan huruf k-u-a.', '✅ Jawaban: Kualitas'],
+    trik: '💡 Trik Cepat: Kata serapan berakhiran -iteit/-ity dalam bahasa Belanda/Inggris diserap menjadi -itas (kualitas, universitas).'
+  }
+];
+
+const PEMBAHASAN_TKP = [
+  {
+    no: 1, title: 'Pelayanan Publik (Skor Tertinggi 5)', icon: '🤝',
+    desc: 'Sikap mengutamakan kepuasan masyarakat, ramah, tidak diskriminatif, dan cepat tanggap.',
+    cara: ['Selalu pilih opsi yang mendengarkan keluhan dengan empati dan mencari solusi konkret.', 'Jangan pernah memilih opsi yang menyalahkan warga, defensif, atau mengabaikan antrean.', 'Skor 5 mencakup: minta maaf santun + jelaskan alur + layani secepatnya.'],
+    contoh: 'Warga marah karena antrean loket panjang. Sikap Anda?',
+    langkah: ['Skor 5: Meminta maaf atas ketidaknyamanan, menjelaskan alur layanan secara ringkas, lalu melayani dengan cepat dan ramah.', 'Skor 1: Membalas kemarahan warga dengan nada tinggi.', '✅ Pilih respons empati dan solutif.'],
+    trik: '💡 Kunci Emas TKP: Pilih tindakan yang paling menenangkan masyarakat tanpa melanggar SOP.'
+  },
+  {
+    no: 2, title: 'Profesionalisme & Integritas ASN', icon: '💼',
+    desc: 'Tanggung jawab penyelesaian tugas, disiplin kerja, mengakui kesalahan, dan menolak gratifikasi.',
+    cara: ['Jika ada kekeliruan data laporan: segera lapor atasan, akui, kirimkan revisi, dan buat langkah pencegahan.', 'Jika ditawari bingkisan/uang imbalan: tolak dengan sopan dan laporkan ke unit gratifikasi.', 'Skor 5 berfokus pada ketuntasan kerja bermutu tinggi.'],
+    contoh: 'Menemukan kesalahan pada laporan yang sudah terlanjur dikirim ke atasan.',
+    langkah: ['Skor 5: Segera melapor ke atasan, memperbaiki, mengirimkan revisi resmi, dan menyusun langkah pencegahan agar tidak terulang.', 'Skor 1: Membiarkannya karena laporan sudah terlanjur terkirim.', '✅ Pilih opsi tanggung jawab proaktif.'],
+    trik: '💡 Kunci Emas TKP: Jangan menyembunyikan masalah. Kejujuran intelektual bernilai 5 poin.'
+  },
+  {
+    no: 3, title: 'Jejaring Kerja & Mediasi Tim', icon: '🌐',
+    desc: 'Kemampuan berkolaborasi, menyelesaikan konflik rekan kerja, dan koordinasi lintas unit.',
+    cara: ['Saat dua rekan berselisih: ajak keduanya berdiskusi santai terbuka untuk mencari jalan tengah tanpa memihak.', 'Saat diminta data oleh unit lain: pastikan kepatuhan aturan lalu bagikan dengan cepat dan jelas.'],
+    contoh: 'Dua rekan kerja berselisih sehingga menghambat target proyek tim.',
+    langkah: ['Skor 5: Mengajak keduanya berbicara terbuka untuk mencari solusi musyawarah tanpa memihak salah satu.', 'Skor 1: Memperkeruh suasana atau menyebarkan konflik ke rekan lain.', '✅ Pilih opsi mediator netral dan solutif.'],
+    trik: '💡 Kunci Emas TKP: Selalu utamakan kepentingan tercapainya target tim.'
+  },
+  {
+    no: 4, title: 'Sosial Budaya & Adaptasi Lingkungan', icon: '🌏',
+    desc: 'Menghargai keragaman adat istiadat, inklusif, dan tidak diskriminatif terhadap rekan kerja daerah.',
+    cara: ['Di tempat penempatan baru: pelajari aturan adat setempat, hormati, dan berkoordinasi santun dengan tokoh adat.', 'Jika rekan ditertawakan karena logat: tegur secara santun dan ajak menghargai keberagaman nusantara.'],
+    contoh: 'Mendapat penempatan di wilayah pelosok dengan norma adat yang berbeda dari daerah asal Anda.',
+    langkah: ['Skor 5: Mempelajari aturan adat tersebut, menghormatinya, dan aktif berkoordinasi dengan tokoh masyarakat.', 'Skor 1: Memaksakan budaya sendiri dan menganggap adat setempat kuno.', '✅ Pilih opsi adaptasi santun dan terbuka.'],
+    trik: '💡 Kunci Emas TKP: Sikap terbuka dan menghargai kearifan lokal selalu bernilai skor 5.'
+  },
+  {
+    no: 5, title: 'Teknologi Informasi & Komunikasi (TIK)', icon: '💻',
+    desc: 'Pemanfaatan sistem digital instansi, keamanan data password, dan pendampingan rekan kerja.',
+    cara: ['Jika rekan senior kesulitan aplikasi baru: dampingi belajar dengan sabar langkah demi langkah.', 'Keamanan data: jangan pernah meminjamkan akun login atau menyimpan data rahasia warga di flashdisk pribadi tanpa izin.'],
+    contoh: 'Menerima email mencurigakan (phishing) yang meminta kata sandi akun instansi.',
+    langkah: ['Skor 5: Tidak membuka tautan berbahaya, segera melaporkan insiden ke unit TI, lalu menghapus email tersebut.', 'Skor 1: Mengirimkan kata sandi yang diminta.', '✅ Pilih kepatuhan standar keamanan siber.'],
+    trik: '💡 Kunci Emas TKP: Keamanan data organisasi adalah prioritas nomor 1.'
+  },
+  {
+    no: 6, title: 'Anti Radikalisme & Integritas Kebangsaan', icon: '🇮🇩',
+    desc: 'Mencegah paham intoleransi, hoaks pemecah belah bangsa, dan menjaga keutuhan ideologi Pancasila.',
+    cara: ['Jika ada konten provokasi ujaran kebencian di grup kantor: tegur secara santun di pesan pribadi, luruskan fakta, dan laporkan bila berulang.', 'Jangan ikut menyebarkan hoaks atau mengikuti aksi vandalisme yang melanggar hukum.'],
+    contoh: 'Rekan kantor membagikan konten intoleransi di grup percakapan resmi instansi.',
+    langkah: ['Skor 5: Menegur secara pribadi dengan santun, meluruskan disinformasi, mengingatkan etika ASN bermedia sosial, dan melapor bila terulang.', 'Skor 1: Ikut meneruskan konten hoaks tersebut.', '✅ Pilih komunikasi persuasif dan berintegritas.'],
+    trik: '💡 Kunci Emas TKP: Tegur secara pribadi (tabayyun) terlebih dahulu sebelum mengambil tindakan berjenjang.'
+  }
+];
+
+let currentUser = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!auth.requireAuth()) return;
+  currentUser = auth.getUser();
+  const planLabel = currentUser.plan === 'free' ? 'Paket Gratis' : currentUser.plan === 'pro' ? 'Paket Pro' : 'Paket Premium VIP';
+  document.getElementById('sidebarUser').innerHTML = `<div class="sidebar-user-avatar">${currentUser.name.charAt(0).toUpperCase()}</div><div class="sidebar-user-info"><div class="name">${currentUser.name}</div><div class="role">${planLabel}</div></div>`;
+  document.getElementById('topbarAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+
+  if (currentUser.plan === 'free') {
+    const banner = document.getElementById('planBanner');
+    banner.style.display = 'block';
+    banner.innerHTML = `
+      <div class="alert alert-info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;border-left:4px solid var(--primary)">
+        <div>
+          <div style="font-weight:700">🔒 Pembahasan Soal Terkunci untuk Akun Gratis</div>
+          <div style="font-size:0.82rem;color:var(--gray-600);margin-top:0.2rem">Fitur akun gratis hanya mencakup <strong>Try Out 30 Soal</strong> dan tidak ada kelebihan lain. Upgrade ke Paket Pro untuk membuka trik cepat, rumus, dan pembahasan lengkap 20 bentuk TIU, TWK, dan TKP!</div>
+        </div>
+        <a href="bayar.html" class="btn btn-primary btn-sm">💳 Upgrade ke Pro</a>
+      </div>`;
+  }
+
+  renderPembahasan('tiu', PEMBAHASAN_TIU);
+  renderPembahasan('twk', PEMBAHASAN_TWK);
+  renderPembahasan('tkp', PEMBAHASAN_TKP);
+});
+
+function renderPembahasan(cat, data) {
+  const container = document.getElementById(cat + 'PembList');
+  const isFree = currentUser && currentUser.plan === 'free';
+
+  container.innerHTML = data.map((item, idx) => `
+    <div style="background:white;border:1.5px solid var(--gray-100);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1rem">
+      <button style="width:100%;padding:1.1rem 1.4rem;display:flex;align-items:center;gap:0.75rem;background:none;text-align:left;cursor:pointer;border:none;font-family:inherit" 
+              onclick="togglePemb('pemb-${cat}-${idx}')">
+        <div style="width:40px;height:40px;border-radius:var(--radius);background:var(--${cat==='tiu'?'primary-light':cat==='twk'?'':'accent-light'});display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${item.icon}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <span style="font-weight:700;font-size:0.95rem;color:var(--gray-900)">Bentuk ${item.no}: ${item.title}</span>
+            ${isFree ? '<span class="badge badge-gray" style="font-size:0.68rem">🔒 Pro</span>' : ''}
+          </div>
+          <div style="font-size:0.8rem;color:var(--gray-500)">${item.desc}</div>
+        </div>
+        <span id="toggle-${cat}-${idx}" style="font-size:1.1rem;color:var(--primary);transition:transform 0.3s">${isFree ? '🔒' : '▼'}</span>
+      </button>
+      <div id="pemb-${cat}-${idx}" style="display:none;padding:0 1.4rem 1.4rem">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;margin-bottom:1.25rem">
+          <div>
+            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);margin-bottom:0.5rem">📋 Cara Mengerjakan</div>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:0.4rem">
+              ${item.cara.map((c,i) => `<li style="display:flex;gap:0.5rem;font-size:0.85rem;color:var(--gray-700)"><span style="color:var(--primary);font-weight:700;flex-shrink:0">${i+1}.</span>${c}</li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--success);margin-bottom:0.5rem">✏️ Contoh Soal</div>
+            <div style="background:var(--gray-50);border-radius:var(--radius);padding:0.9rem;font-size:0.88rem;font-weight:600;margin-bottom:0.75rem">${item.contoh}</div>
+            <div class="pembahasan-steps">
+              ${item.langkah.map((s,si) => `<div class="pembahasan-step"><div class="step-num">${si+1}</div><div style="font-size:0.83rem">${s}</div></div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--accent-light);border-radius:var(--radius);padding:0.9rem;font-size:0.85rem;color:#92400E">${item.trik}</div>
+        <div style="margin-top:1rem">
+          <a href="tryout.html?id=${cat}_${item.title.toLowerCase().replace(/\s+/g,'_')}" class="btn btn-primary btn-sm">🎯 Latihan Soal Ini Sekarang →</a>
+        </div>
+      </div>
+    </div>`).join('');
+  
+  if (cat === 'twk') {
+    container.querySelectorAll('[style*="primary-light"]').forEach(el => el.style.background = '#ECFDF5');
+  }
+  if (cat === 'tkp') {
+    container.querySelectorAll('[style*="primary-light"]').forEach(el => el.style.background = 'var(--accent-light)');
+  }
+}
+
+function togglePemb(id) {
+  if (currentUser && currentUser.plan === 'free') {
+    openModal('lockModal');
+    return;
+  }
+
+  const el = document.getElementById(id);
+  const parts = id.split('-');
+  const cat = parts[1]; const idx = parts[2];
+  const toggle = document.getElementById('toggle-' + cat + '-' + idx);
+  const isOpen = el.style.display !== 'none';
+  el.style.display = isOpen ? 'none' : 'block';
+  if (toggle) toggle.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+</script>
+
+<!-- LOCK MODAL -->
+<div class="modal-overlay" id="lockModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        <span style="font-size:1.4rem">🔒</span>
+        <h3 class="modal-title">Pembahasan Khusus Pro</h3>
+      </div>
+      <button class="modal-close" onclick="closeModal('lockModal')">✕</button>
+    </div>
+    <div style="text-align:center;padding:0.5rem 0 1rem">
+      <div style="width:64px;height:64px;border-radius:50%;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem">💡</div>
+      <h4 style="font-size:1.1rem;font-weight:800;color:var(--gray-900);margin-bottom:0.4rem">Buka Pembahasan Step-by-Step</h4>
+      <p style="font-size:0.86rem;color:var(--gray-600);line-height:1.5;margin-bottom:1.25rem">
+        Akun Gratis Anda <strong>hanya memiliki akses Try Out 30 Soal dan tidak ada kelebihan lain</strong>.<br>
+        Tingkatkan ke paket Pro untuk mengakses rumus cepat, metode langkah demi langkah, dan trik pengerjaan 20 bentuk soal TIU, TWK, dan TKP.
+      </p>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+        <a href="bayar.html" class="btn btn-primary" style="flex:1">💳 Bayar & Upgrade ke Pro (Rp99.000)</a>
+        <button onclick="closeModal('lockModal')" class="btn btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

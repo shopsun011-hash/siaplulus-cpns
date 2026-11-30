@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan & Statistik – Admin SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <style>
+    .admin-sidebar .sidebar-link.active,.admin-sidebar .sidebar-link:hover{background:rgba(255,255,255,0.1);color:white}
+    .admin-sidebar .sidebar-link{color:rgba(255,255,255,0.7)}.admin-sidebar .sidebar-section-title{color:rgba(255,255,255,0.4)}
+    .admin-sidebar{background:var(--gray-900);border-color:rgba(255,255,255,0.1)}.admin-sidebar .sidebar-logo,.admin-sidebar .sidebar-footer{border-color:rgba(255,255,255,0.1)}
+    .admin-sidebar .navbar-name{color:white}.admin-sidebar .sidebar-user-info .name{color:rgba(255,255,255,0.9)}
+    .bar-chart { display: flex; align-items: flex-end; gap: 0.5rem; height: 160px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; flex: 1; }
+    .bar { width: 100%; border-radius: 4px 4px 0 0; min-height: 4px; transition: height 1s ease; }
+    .bar-label { font-size: 0.65rem; color: var(--gray-500); text-align: center; }
+    .bar-val { font-size: 0.72rem; font-weight: 700; color: var(--gray-700); }
+    .ring { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar admin-sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="navbar-logo">S</div><div><span class="navbar-name">Siap<span>Lulus</span></span><div style="font-size:0.65rem;color:rgba(255,255,255,0.4);font-weight:700;letter-spacing:0.08em">ADMIN</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section"><div class="sidebar-section-title">Dashboard</div><a href="dashboard.html" class="sidebar-link"><span class="icon">📊</span> Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-title">Manajemen</div>
+        <a href="users.html" class="sidebar-link"><span class="icon">👥</span> Kelola Pengguna</a>
+        <a href="soal.html" class="sidebar-link"><span class="icon">📝</span> Kelola Soal</a>
+        <a href="ebook-admin.html" class="sidebar-link"><span class="icon">📚</span> Kelola E-Book</a>
+      </div>
+      <div class="sidebar-section"><div class="sidebar-section-title">Laporan</div><a href="laporan.html" class="sidebar-link active"><span class="icon">📈</span> Laporan</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-title">Akun</div><a href="../../index.html" class="sidebar-link"><span class="icon">🌐</span> Website</a><a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a></div>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user" id="sidebarUser"></div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">📈 Laporan & Statistik Platform</span>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- OVERVIEW -->
+      <div class="stats-grid" style="margin-bottom:1.5rem" id="overviewStats"></div>
+
+      <!-- CHARTS ROW -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+        <!-- Bar Chart: Try Out per Hari -->
+        <div style="background:white;border:1.5px solid var(--gray-100);border-radius:var(--radius-lg);padding:1.4rem">
+          <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:1.25rem">📊 Try Out per Hari (7 Hari Terakhir)</h3>
+          <div class="bar-chart" id="barChart">
+            <!-- filled by JS -->
+          </div>
+        </div>
+        <!-- Pie: Distribusi Paket -->
+        <div style="background:white;border:1.5px solid var(--gray-100);border-radius:var(--radius-lg);padding:1.4rem">
+          <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:1.25rem">🥧 Distribusi Paket Pengguna</h3>
+          <div style="display:flex;align-items:center;gap:2rem;justify-content:center" id="planDistrib">
+          </div>
+        </div>
+      </div>
+
+      <!-- KATEGORI STATS -->
+      <div style="background:white;border:1.5px solid var(--gray-100);border-radius:var(--radius-lg);padding:1.4rem;margin-bottom:1.5rem">
+        <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:1.25rem">📐 Statistik per Kategori</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem" id="catStats"></div>
+      </div>
+
+      <!-- TOP USERS -->
+      <div class="table-wrapper">
+        <div class="table-header"><span class="table-title">🏆 Pengguna Paling Aktif</span></div>
+        <table>
+          <thead><tr><th>#</th><th>Nama</th><th>Email</th><th>Paket</th><th>Try Out</th><th>Rata-rata Skor</th></tr></thead>
+          <tbody id="topUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../../js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!auth.requireAdmin()) return;
+  const admin = auth.getUser();
+  document.getElementById('sidebarUser').innerHTML = `<div class="sidebar-user-avatar">${admin.name.charAt(0)}</div><div class="sidebar-user-info"><div class="name">${admin.name}</div><div class="role">Administrator</div></div>`;
+  
+  const users = getUsers().filter(u => u.role !== 'admin');
+  const totalTO = users.reduce((s, u) => s + storage.get('siaplulus_history_' + u.id, []).length, 0);
+  const freeUsers = users.filter(u => u.plan === 'free').length;
+  const proUsers = users.filter(u => u.plan === 'pro').length;
+  const premiumUsers = users.filter(u => u.plan === 'premium').length;
+
+  document.getElementById('overviewStats').innerHTML = `
+    <div class="stat-card"><div class="stat-card-top"><div class="stat-card-icon" style="background:#EFF6FF">👥</div><span class="stat-card-trend up">+12%</span></div><div class="stat-card-num">${users.length}</div><div class="stat-card-label">Total Pengguna</div></div>
+    <div class="stat-card"><div class="stat-card-top"><div class="stat-card-icon" style="background:#ECFDF5">📝</div><span class="stat-card-trend up">+45</span></div><div class="stat-card-num">${totalTO}</div><div class="stat-card-label">Total Try Out</div></div>
+    <div class="stat-card"><div class="stat-card-top"><div class="stat-card-icon" style="background:#FEF3C7">💎</div><span class="stat-card-trend up">+8%</span></div><div class="stat-card-num">${proUsers + premiumUsers}</div><div class="stat-card-label">Pengguna Berbayar</div></div>
+    <div class="stat-card"><div class="stat-card-top"><div class="stat-card-icon" style="background:#F3E8FF">📈</div></div><div class="stat-card-num">${users.length > 0 ? Math.round((proUsers+premiumUsers)/users.length*100) : 0}%</div><div class="stat-card-label">Konversi Berbayar</div></div>`;
+
+  // Bar chart (simulate 7 days)
+  const days = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const vals = [12,18,15,22,19,28,24];
+  const maxVal = Math.max(...vals);
+  document.getElementById('barChart').innerHTML = days.map((d, i) => `
+    <div class="bar-col">
+      <div class="bar-val">${vals[i]}</div>
+      <div class="bar" style="height:${(vals[i]/maxVal)*130}px;background:var(--primary);opacity:${0.5+i*0.07}"></div>
+      <div class="bar-label">${d}</div>
+    </div>`).join('');
+
+  // Plan distribution
+  const total = users.length || 1;
+  document.getElementById('planDistrib').innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:2rem;font-weight:800;color:var(--primary)">${freeUsers}</div>
+      <div style="font-size:0.82rem;color:var(--gray-500)">Gratis</div>
+      <div style="font-size:0.75rem;color:var(--gray-400)">${Math.round(freeUsers/total*100)}%</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:2rem;font-weight:800;color:var(--success)">${proUsers}</div>
+      <div style="font-size:0.82rem;color:var(--gray-500)">Pro</div>
+      <div style="font-size:0.75rem;color:var(--gray-400)">${Math.round(proUsers/total*100)}%</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:2rem;font-weight:800;color:var(--accent)">${premiumUsers}</div>
+      <div style="font-size:0.82rem;color:var(--gray-500)">Premium</div>
+      <div style="font-size:0.75rem;color:var(--gray-400)">${Math.round(premiumUsers/total*100)}%</div>
+    </div>`;
+
+  // Category stats
+  document.getElementById('catStats').innerHTML = [
+    { label:'TIU', passing:80, avgScore:72, attempts:totalTO*0.6, icon:'📐', color:'var(--primary)' },
+    { label:'TWK', passing:65, avgScore:68, attempts:totalTO*0.25, icon:'🏛️', color:'var(--success)' },
+    { label:'TKP', passing:126, avgScore:135, attempts:totalTO*0.15, icon:'🧠', color:'var(--accent)' },
+  ].map(c => `
+    <div style="text-align:center;padding:1rem;background:var(--gray-50);border-radius:var(--radius-lg)">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem">${c.icon}</div>
+      <div style="font-size:1.1rem;font-weight:800;color:${c.color}">${c.avgScore}</div>
+      <div style="font-size:0.8rem;color:var(--gray-500)">Rata-rata ${c.label}</div>
+      <div style="font-size:0.75rem;color:${c.avgScore>=c.passing?'var(--success)':'var(--danger)'};font-weight:600;margin-top:0.25rem">
+        ${c.avgScore >= c.passing ? '✅' : '❌'} Passing: ${c.passing}
+      </div>
+      <div style="font-size:0.75rem;color:var(--gray-400);margin-top:0.2rem">${Math.round(c.attempts)} sesi</div>
+    </div>`).join('');
+
+  // Top users
+  const topUsers = users.map(u => {
+    const hist = storage.get('siaplulus_history_' + u.id, []);
+    const avg = hist.length > 0 ? Math.round(hist.reduce((s,h) => s + (h.score||0), 0) / hist.length) : 0;
+    return { ...u, totalTO: hist.length, avgScore: avg };
+  }).sort((a,b) => b.totalTO - a.totalTO).slice(0, 10);
+
+  const planBadge = { free:'badge-gray', pro:'badge-primary', premium:'badge-warning' };
+  document.getElementById('topUsersBody').innerHTML = topUsers.map((u, i) => `
+    <tr>
+      <td style="font-weight:700;color:${i<3?'var(--accent)':'var(--gray-400)'}">
+        ${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}
+      </td>
+      <td><strong>${u.name}</strong></td>
+      <td style="color:var(--gray-500);font-size:0.83rem">${u.email}</td>
+      <td><span class="badge ${planBadge[u.plan]||'badge-gray'}">${u.plan}</span></td>
+      <td><strong>${u.totalTO}</strong></td>
+      <td><strong style="color:${u.avgScore>=80?'var(--success)':u.avgScore>=60?'var(--warning)':'var(--danger)'}">${u.avgScore || '-'}</strong></td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray-400)">Belum ada data aktivitas pengguna.</td></tr>';
+});
+</script>
+</body>
+</html>

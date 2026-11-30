@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiapLulus – Platform Belajar CPNS, TNI, Polri & Kedinasan</title>
+  <meta name="description" content="Platform belajar terlengkap untuk persiapan CPNS, TNI, Polri, dan sekolah kedinasan. Try out, e-book, pembahasan step-by-step, dan program 30 hari khatam soal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Extra landing-only styles */
+    .hero-visual { perspective: 1200px; }
+    .hero-card-wrap { animation: float 4s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    .ticker-wrap { overflow: hidden; border-top: 1px solid var(--gray-100); border-bottom: 1px solid var(--gray-100); padding: 0.75rem 0; background: var(--gray-50); }
+    .ticker { display: flex; gap: 3rem; animation: ticker 20s linear infinite; white-space: nowrap; }
+    .ticker-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 600; color: var(--gray-500); }
+    @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .how-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; margin-top: 2.5rem; counter-reset: step; }
+    .how-step { text-align: center; position: relative; }
+    .how-step::before { content: ''; position: absolute; top: 28px; left: 60%; right: -40%; height: 2px; background: var(--gray-200); }
+    .how-step:last-child::before { display: none; }
+    .how-num {
+      width: 56px; height: 56px; border-radius: 50%; background: var(--primary-light);
+      color: var(--primary); font-size: 1.3rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;
+    }
+    .how-step h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .how-step p { font-size: 0.82rem; color: var(--gray-500); line-height: 1.6; }
+    @media(max-width:768px){ .how-steps{grid-template-columns:1fr 1fr} .how-step::before{display:none} }
+    @media(max-width:480px){ .how-steps{grid-template-columns:1fr} }
+
+    .passing-table { width: 100%; border-collapse: collapse; }
+    .passing-table th { background: var(--primary); color: white; padding: 0.75rem 1rem; text-align: left; font-size: 0.82rem; font-weight: 700; }
+    .passing-table td { padding: 0.65rem 1rem; font-size: 0.85rem; border-top: 1px solid var(--gray-100); }
+    .passing-table tr:nth-child(even) td { background: var(--gray-50); }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <div class="navbar-logo">S</div>
+      <span class="navbar-name">Siap<span>Lulus</span></span>
+    </a>
+    <div class="navbar-nav">
+      <a href="#fitur">Fitur</a>
+      <a href="#program">Program</a>
+      <a href="#harga">Harga</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="navbar-actions">
+      <a href="pages/login.html" class="btn btn-secondary btn-sm">Masuk</a>
+      <a href="pages/register.html" class="btn btn-primary btn-sm">Daftar Gratis</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#fitur" onclick="closeMobileMenu()">🎯 Fitur</a>
+  <a href="#program" onclick="closeMobileMenu()">📅 Program 30 Hari</a>
+  <a href="#harga" onclick="closeMobileMenu()">💎 Harga</a>
+  <a href="#faq" onclick="closeMobileMenu()">❓ FAQ</a>
+  <div class="mobile-actions">
+    <a href="pages/login.html" class="btn btn-secondary">Masuk</a>
+    <a href="pages/register.html" class="btn btn-primary">Daftar Gratis</a>
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge badge-primary">🚀 Platform #1 Belajar CPNS Indonesia</span>
+      </div>
+      <h1 class="hero-title">Lulus <span>CPNS, TNI, Polri</span> & Kedinasan Bersama Kami</h1>
+      <p class="hero-desc">Belajar dengan sistem cerdas: try out lengkap dengan passing grade otomatis, e-book premium, pembahasan soal step-by-step, dan program 30 hari khatam soal. Sudah dipercaya ribuan peserta!</p>
+      <div class="hero-cta">
+        <a href="pages/register.html" class="btn btn-primary btn-lg">🎯 Mulai Gratis Sekarang</a>
+        <a href="#fitur" class="btn btn-secondary btn-lg">Lihat Semua Fitur</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num">12.400+</div>
+          <div class="hero-stat-label">Pengguna Aktif</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">1.050+</div>
+          <div class="hero-stat-label">Soal TIU Lengkap</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">94%</div>
+          <div class="hero-stat-label">Tingkat Lulus</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">20+</div>
+          <div class="hero-stat-label">Bentuk Soal TIU</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-wrap">
+        <div class="floating-badge top-left"><span class="icon">🏆</span> <span>Lulus CPNS 2024</span></div>
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <span class="hero-card-title">📊 Progress Belajarmu</span>
+            <span class="badge badge-success">Aktif</span>
+          </div>
+          <div class="progress-list">
+            <div class="progress-item">
+              <div class="progress-label"><span>TIU – 20 Bentuk Soal</span><span>75%</span></div>
+              <div class="progress-bar"><div class="progress-fill tiu" style="width:75%"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>TWK – Nasionalisme</span><span>88%</span></div>
+              <div class="progress-bar"><div class="progress-fill tkw" style="width:88%"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>TKP – Pelayanan Publik</span><span>62%</span></div>
+              <div class="progress-bar"><div class="progress-fill tkp" style="width:62%"></div></div>
+            </div>
+          </div>
+          <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--gray-100); display:flex; justify-content:space-between; font-size:0.82rem; color:var(--gray-500);">
+            <span>⏱ Hari ke-14 dari 30</span>
+            <span class="text-primary fw-semibold">Day 14 ✓</span>
+          </div>
+        </div>
+        <div class="floating-badge bottom-right"><span class="icon">📈</span> <span>Skor naik 23 poin!</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ticker-item">🏛️ CPNS Kemenkeu</div>
+    <div class="ticker-item">⚔️ TNI Angkatan Darat</div>
+    <div class="ticker-item">👮 POLRI Bintara</div>
+    <div class="ticker-item">🏫 STAN</div>
+    <div class="ticker-item">🎖️ IPDN</div>
+    <div class="ticker-item">🏥 CPNS Kemenkes</div>
+    <div class="ticker-item">⚓ TNI AL</div>
+    <div class="ticker-item">✈️ TNI AU</div>
+    <div class="ticker-item">🎓 PKN STAN</div>
+    <div class="ticker-item">🏛️ CPNS BPS</div>
+    <!-- repeat for smooth loop -->
+    <div class="ticker-item">🏛️ CPNS Kemenkeu</div>
+    <div class="ticker-item">⚔️ TNI Angkatan Darat</div>
+    <div class="ticker-item">👮 POLRI Bintara</div>
+    <div class="ticker-item">🏫 STAN</div>
+    <div class="ticker-item">🎖️ IPDN</div>
+    <div class="ticker-item">🏥 CPNS Kemenkes</div>
+    <div class="ticker-item">⚓ TNI AL</div>
+    <div class="ticker-item">✈️ TNI AU</div>
+    <div class="ticker-item">🎓 PKN STAN</div>
+    <div class="ticker-item">🏛️ CPNS BPS</div>
+  </div>
+</div>
+
+<!-- ===== KATEGORI ===== -->
+<section id="kategori" style="padding:60px 0 40px">
+  <div class="container text-center">
+    <div class="section-label">Kategori Ujian</div>
+    <h2 class="section-title">Semua Jalur Seleksi <span>Tersedia</span></h2>
+    <p class="section-desc">Kami menyediakan materi lengkap untuk semua jenis seleksi pemerintah.</p>
+    <div class="categories-grid">
+      <div class="category-card" onclick="location.href='pages/register.html'">
+        <div class="category-icon" style="background:#EFF6FF">🏛️</div>
+        <h3>CPNS</h3>
+        <p>TIU · TWK · TKP<br>Passing grade otomatis</p>
+      </div>
+      <div class="category-card" onclick="location.href='pages/register.html'">
+        <div class="category-icon" style="background:#FEF3C7">⚔️</div>
+        <h3>TNI</h3>
+        <p>Akademi Militer · Tamtama<br>Bintara · Perwira</p>
+      </div>
+      <div class="category-card" onclick="location.href='pages/register.html'">
+        <div class="category-icon" style="background:#ECFDF5">👮</div>
+        <h3>POLRI</h3>
+        <p>Akpol · Bintara Polri<br>SIPSS · Tamtama</p>
+      </div>
+      <div class="category-card" onclick="location.href='pages/register.html'">
+        <div class="category-icon" style="background:#F3E8FF">🎓</div>
+        <h3>Kedinasan</h3>
+        <p>STAN · IPDN · STIN<br>STMKG · PKN STAN</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section id="fitur" style="background:var(--gray-50)">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-label">Fitur Unggulan</div>
+      <h2 class="section-title">Semua yang Kamu Butuhkan untuk <span>Lulus</span></h2>
+      <p class="section-desc">4 fitur utama yang dirancang khusus agar kamu bisa belajar lebih efektif dan terarah.</p>
+    </div>
+    <div class="features-grid">
+      <!-- Feature 1 -->
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#EFF6FF">📝</div>
+        <h3>Try Out Lengkap</h3>
+        <p>Try out per bentuk soal dengan timer otomatis, passing grade real-time, dan rekap nilai akhir. Setiap sesi dibagi per sub-materi.</p>
+        <div class="feature-tags">
+          <span class="feature-tag">TIU 20 Jenis</span>
+          <span class="feature-tag">TWK</span>
+          <span class="feature-tag">TKP</span>
+          <span class="feature-tag">Timer</span>
+          <span class="feature-tag">Passing Grade</span>
+        </div>
+      </div>
+      <!-- Feature 2 -->
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#ECFDF5">📚</div>
+        <h3>Download E-Book</h3>
+        <p>Koleksi e-book materi CPNS, TNI, dan Polri yang bisa diunduh dan dipelajari kapan saja. Diperbarui setiap tahun.</p>
+        <div class="feature-tags">
+          <span class="feature-tag">PDF</span>
+          <span class="feature-tag">Materi Lengkap</span>
+          <span class="feature-tag">Update Rutin</span>
+        </div>
+      </div>
+      <!-- Feature 3 -->
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#FEF3C7">🔍</div>
+        <h3>Pembahasan Step-by-Step</h3>
+        <p>Setiap soal dilengkapi pembahasan mendetail langkah demi langkah. Pelajari cara cepat mengerjakan tiap bentuk soal TIU, TWK, dan TKP.</p>
+        <div class="feature-tags">
+          <span class="feature-tag">Langkah Detail</span>
+          <span class="feature-tag">Rumus Cepat</span>
+          <span class="feature-tag">20 Bentuk TIU</span>
+        </div>
+      </div>
+      <!-- Feature 4 -->
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#F3E8FF">📅</div>
+        <h3>Program 30 Hari Khatam</h3>
+        <p>Jadwal belajar terstruktur selama 30 hari. Setiap hari mengerjakan 3–5 bentuk soal berbeda agar kamu bisa khatam semua materi sebelum ujian.</p>
+        <div class="feature-tags">
+          <span class="feature-tag">Terjadwal</span>
+          <span class="feature-tag">Progress Harian</span>
+          <span class="feature-tag">Reminder</span>
+        </div>
+      </div>
+      <!-- Feature 5 -->
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#FEE2E2">📊</div>
+        <h3>Analisis Nilai & Statistik</h3>
+        <p>Pantau perkembangan nilai kamu per sesi, per materi, dan bandingkan dengan passing grade nasional secara real-time.</p>
+        <div class="feature-tags">
+          <span class="feature-tag">Grafik Nilai</span>
+          <span class="feature-tag">Kelemahanku</span>
+          <span class="feature-tag">Ranking</span>
+        </div>
+      </div>
+      <!-- Feature 6 -->
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#D1FAE5">🛡️</div>
+        <h3>Panel Admin Lengkap</h3>
+        <p>Admin dapat mengelola akun pelanggan, menambahkan soal, e-book, dan memantau aktivitas pengguna secara real-time.</p>
+        <div class="feature-tags">
+          <span class="feature-tag">Kelola Akun</span>
+          <span class="feature-tag">Tambah Soal</span>
+          <span class="feature-tag">Laporan</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CARA KERJA ===== -->
+<section id="program">
+  <div class="container text-center">
+    <div class="section-label">Cara Belajar</div>
+    <h2 class="section-title">Hanya <span>4 Langkah</span> Menuju Lulus</h2>
+    <p class="section-desc">Sistem belajar kami dirancang agar mudah diikuti siapa pun, bahkan pemula sekalipun.</p>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <h3>Daftar & Pilih Paket</h3>
+        <p>Buat akun gratis, pilih paket yang sesuai dengan target ujianmu.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <h3>Ikuti Program 30 Hari</h3>
+        <p>Ikuti jadwal harian yang sudah disusun, 3–5 bentuk soal per hari.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <h3>Try Out & Pelajari Pembahasan</h3>
+        <p>Kerjakan try out, cek nilai, pelajari pembahasan step-by-step.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <h3>Analisis & Perbaiki</h3>
+        <p>Lihat statistik nilaimu, fokus pada materi yang masih lemah.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PASSING GRADE INFO ===== -->
+<section style="background:var(--gray-50); padding:50px 0">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-label">Referensi</div>
+      <h2 class="section-title">Passing Grade <span>Terkini</span></h2>
+      <p class="section-desc" style="margin-bottom:1.5rem">Sistem kami otomatis membandingkan skormu dengan passing grade resmi.</p>
+    </div>
+    <div style="background:white; border-radius:var(--radius-lg); overflow:hidden; border:1.5px solid var(--gray-200); max-width:700px; margin:0 auto;">
+      <table class="passing-table">
+        <thead>
+          <tr>
+            <th>Jenis Ujian</th>
+            <th>TIU</th>
+            <th>TWK</th>
+            <th>TKP</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>CPNS Umum</strong></td><td>80</td><td>65</td><td>126</td><td>271</td></tr>
+          <tr><td><strong>CPNS Putra/i Papua</strong></td><td>60</td><td>50</td><td>119</td><td>229</td></tr>
+          <tr><td><strong>CPNS Disabilitas</strong></td><td>60</td><td>50</td><td>119</td><td>229</td></tr>
+          <tr><td><strong>TNI Tamtama</strong></td><td colspan="3" style="color:var(--gray-500)">Berbeda per matra</td><td>Varies</td></tr>
+          <tr><td><strong>POLRI Bintara</strong></td><td colspan="3" style="color:var(--gray-500)">Psi + Akademik</td><td>Varies</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PRICING ===== -->
+<section id="harga">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-label">Paket Belajar</div>
+      <h2 class="section-title">Pilihan Paket <span>SiapLulus</span></h2>
+      <p class="section-desc">Mulai dari gratis latihan 30 soal, atau upgrade ke Paket Pro untuk membuka seluruh materi dan pembahasan.</p>
+    </div>
+    <div class="pricing-grid" style="max-width:820px;margin:0 auto">
+      <!-- Free -->
+      <div class="pricing-card">
+        <div class="pricing-name">Gratis</div>
+        <div class="pricing-price"><sub>Rp</sub>0 <span>/ selamanya</span></div>
+        <div class="pricing-desc">Hanya akses Try Out 30 soal (tanpa fitur lain).</div>
+        <div class="pricing-features">
+          <div class="pricing-feat"><span class="check">✓</span> Akses Try Out 30 soal (TIU, TWK, TKP)</div>
+          <div class="pricing-feat"><span class="cross">✗</span> Tanpa download e-book (terkunci)</div>
+          <div class="pricing-feat"><span class="cross">✗</span> Tanpa Program 30 Hari Khatam</div>
+          <div class="pricing-feat"><span class="cross">✗</span> Tanpa pembahasan step-by-step</div>
+          <div class="pricing-feat"><span class="cross">✗</span> Tanpa simulasi CAT 100 soal</div>
+          <div class="pricing-feat"><span class="cross">✗</span> Tanpa latihan 20 bentuk TIU mandiri</div>
+        </div>
+        <a href="pages/register.html" class="btn btn-secondary btn-block">Daftar Gratis</a>
+      </div>
+      <!-- Pro - Popular -->
+      <div class="pricing-card popular">
+        <div class="popular-label">⭐ Akses Penuh</div>
+        <div class="pricing-name">Paket Pro</div>
+        <div class="pricing-price"><sub>Rp</sub>99.000 <span>/ 1 tahun</span></div>
+        <div class="pricing-desc">Akses lengkap untuk persiapan CPNS, Kedinasan, TNI & POLRI.</div>
+        <div class="pricing-features">
+          <div class="pricing-feat"><span class="check">✓</span> 42 Paket Try Out & CAT Penuh 100 Soal</div>
+          <div class="pricing-feat"><span class="check">✓</span> Bank Soal 1.050+ TIU, TWK & TKP Resmi</div>
+          <div class="pricing-feat"><span class="check">✓</span> Pembahasan Step-by-Step + Rumus Cepat</div>
+          <div class="pricing-feat"><span class="check">✓</span> Download Seluruh E-Book Kisi-Kisi</div>
+          <div class="pricing-feat"><span class="check">✓</span> Program 30 Hari Khatam Soal SKD</div>
+          <div class="pricing-feat"><span class="check">✓</span> Statistik Nilai & Analisis Passing Grade</div>
+          <div class="pricing-feat"><span class="check">✓</span> Masa Aktif 1 Tahun Penuh</div>
+        </div>
+        <a href="pages/bayar.html" class="btn btn-primary btn-block">💳 Upgrade ke Pro Sekarang</a>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem;font-size:0.85rem;color:var(--gray-500)">
+      💳 Pembayaran via <strong>QRIS</strong>, <strong>GoPay</strong>, & <strong>Transfer Bank (SeaBank)</strong> · Verifikasi & ACC cepat via WhatsApp Admin <strong>0822-9295-8132</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">Pertanyaan yang <span>Sering Ditanyakan</span></h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Apakah bisa diakses dari HP?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Ya! Platform kami didesain responsive, bisa diakses nyaman dari smartphone maupun laptop. Semua fitur termasuk try out dan pembahasan berjalan lancar di perangkat mobile.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Berapa banyak soal yang tersedia?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Tersedia 1.050+ soal TIU (20 bentuk soal), ratusan soal TWK (8+ materi), dan TKP lengkap. Total lebih dari 2.000 soal dengan pembahasan step-by-step.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Bagaimana sistem passing grade bekerja?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Setiap try out akan menampilkan skor per bagian (TIU, TWK, TKP) dan langsung dibandingkan dengan passing grade resmi terbaru. Sistem otomatis memberi tahu apakah kamu lulus atau masih perlu peningkatan di bagian tertentu.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Apa itu Program 30 Hari Khatam Soal?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Program ini membagi semua materi ke dalam 30 hari belajar. Setiap hari kamu akan mengerjakan 3–5 bentuk soal berbeda (misalnya: Hari 1 = Deret Angka + Suku ke-n + Analogi Angka). Di akhir 30 hari, kamu sudah mengerjakan semua bentuk soal TIU, TWK, dan TKP.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Apakah ada uji coba gratis?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Ya! Paket Gratis tersedia dengan akses khusus Try Out 30 Soal (10 TIU, 10 TWK, 10 TKP dari dokumen resmi BKN) tanpa fitur tambahan lain. Upgrade ke paket Pro atau Premium kapan saja untuk membuka seluruh 12+ e-book, program 30 hari khatam soal, pembahasan lengkap step-by-step, dan simulasi CAT 100 soal.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Bagaimana cara admin memberikan akun ke pelanggan?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Admin memiliki panel khusus untuk mengelola akun pelanggan: membuat akun baru, mengatur paket langganan, mengatur masa aktif, serta memantau aktivitas pengguna. Admin juga bisa menambahkan soal dan e-book baru.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-section">
+  <div class="container">
+    <div class="section-label" style="color:rgba(255,255,255,0.7)">Mulai Sekarang</div>
+    <h2 class="section-title">Raih Impianmu, <span style="color:#FCD34D">Daftar Gratis</span> Sekarang!</h2>
+    <p class="section-desc">Bergabung bersama 12.400+ peserta yang sudah belajar bersama SiapLulus. Jangan tunda lagi!</p>
+    <div class="cta-actions">
+      <a href="pages/register.html" class="btn btn-white btn-lg">🚀 Daftar Sekarang Gratis</a>
+      <a href="#fitur" class="btn btn-outline-white btn-lg">Lihat Semua Fitur</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="navbar-brand" style="margin-bottom:0.75rem">
+          <div class="navbar-logo">S</div>
+          <span class="navbar-name" style="color:white">Siap<span>Lulus</span></span>
+        </div>
+        <p>Platform belajar terlengkap untuk persiapan CPNS, TNI, Polri, dan sekolah kedinasan Indonesia.</p>
+        <div class="footer-socials">
+          <a href="#" class="footer-social">📘</a>
+          <a href="#" class="footer-social">📸</a>
+          <a href="#" class="footer-social">▶️</a>
+          <a href="#" class="footer-social">🐦</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Fitur</h4>
+        <ul>
+          <li><a href="pages/tryout.html">Try Out CAT BKN</a></li>
+          <li><a href="pages/pembahasan.html">Pembahasan Step-by-Step</a></li>
+          <li><a href="pages/program30.html">Program 30 Hari Khatam</a></li>
+          <li><a href="pages/ebook.html">Download E-Book & Modul</a></li>
+          <li><a href="pages/statistik.html">Statistik Passing Grade</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Kategori</h4>
+        <ul>
+          <li><a href="#">CPNS</a></li>
+          <li><a href="#">TNI</a></li>
+          <li><a href="#">POLRI</a></li>
+          <li><a href="#">STAN / PKN STAN</a></li>
+          <li><a href="#">IPDN</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Bantuan</h4>
+        <ul>
+          <li><a href="#">Pusat Bantuan</a></li>
+          <li><a href="#">Kebijakan Privasi</a></li>
+          <li><a href="#">Syarat & Ketentuan</a></li>
+          <li><a href="#">Hubungi Kami</a></li>
+          <li><a href="pages/admin/login.html">Admin Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 SiapLulus. Hak cipta dilindungi undang-undang.</p>
+      <p>Dibuat dengan ❤️ untuk pejuang ASN Indonesia</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+// Navbar scroll
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 10);
+});
+// Hamburger
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+function closeMobileMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+// Close menu on outside click
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('mobileMenu');
+  const burger = document.getElementById('hamburger');
+  if (!menu.contains(e.target) && !burger.contains(e.target)) {
+    menu.classList.remove('open');
+  }
+});
+// FAQ toggle
+function toggleFaq(btn) {
+  const item = btn.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+// Smooth progress bars on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.width = e.target.dataset.width;
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.progress-fill').forEach(bar => {
+  const w = bar.style.width;
+  bar.dataset.width = w;
+  bar.style.width = '0';
+  observer.observe(bar);
+});
+</script>
+</body>
+</html>

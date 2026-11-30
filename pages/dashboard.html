@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="dashboard-layout">
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="navbar-logo">S</div>
+      <span class="navbar-name">Siap<span>Lulus</span></span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="dashboard.html" class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+        <a href="tryout.html" class="sidebar-link"><span class="icon">📝</span> Try Out</a>
+        <a href="ebook.html" class="sidebar-link"><span class="icon">📚</span> Download E-Book</a>
+        <a href="pembahasan.html" class="sidebar-link"><span class="icon">🔍</span> Pembahasan Soal</a>
+        <a href="program30.html" class="sidebar-link"><span class="icon">📅</span> Program 30 Hari</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Profil Saya</a>
+        <a href="statistik.html" class="sidebar-link"><span class="icon">📊</span> Statistik Nilai</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title" id="topbarGreet">Dashboard</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="topbar-icon-btn" onclick="showToast('Tidak ada notifikasi baru','info')">
+          🔔<span class="notif-dot"></span>
+        </button>
+        <div id="topbarUser" style="display:flex;align-items:center;gap:0.5rem;cursor:pointer" onclick="location.href='profile.html'">
+          <div class="sidebar-user-avatar" id="topbarAvatar">?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-content" id="pageContent">
+      <!-- PLAN ALERT -->
+      <div id="planAlert" style="margin-bottom:1.25rem"></div>
+
+      <!-- STAT CARDS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon" style="background:#EFF6FF">📝</div>
+            <span class="stat-card-trend up" id="totattempt">0x</span>
+          </div>
+          <div class="stat-card-num" id="statTO">0</div>
+          <div class="stat-card-label">Try Out Dikerjakan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon" style="background:#ECFDF5">📊</div>
+            <span class="stat-card-trend up">+5</span>
+          </div>
+          <div class="stat-card-num" id="statSkor">-</div>
+          <div class="stat-card-label">Rata-rata Skor</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon" style="background:#FEF3C7">📅</div>
+            <span class="stat-card-trend up" id="dayPct">0%</span>
+          </div>
+          <div class="stat-card-num" id="statDay">0/30</div>
+          <div class="stat-card-label">Progress 30 Hari</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon" style="background:#F3E8FF">📚</div>
+          </div>
+          <div class="stat-card-num" id="statEbook">0</div>
+          <div class="stat-card-label">E-Book Diunduh</div>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;margin-bottom:1.5rem">
+        <!-- Try Out Quick -->
+        <div style="background:white;border:1.5px solid var(--gray-100);border-radius:var(--radius-lg);padding:1.4rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem">
+            <h3 style="font-size:0.95rem;font-weight:700">🎯 Try Out Cepat</h3>
+            <a href="tryout.html" style="font-size:0.8rem;color:var(--primary);font-weight:600">Lihat Semua →</a>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.6rem">
+            <a href="tryout.html?cat=tiu" class="btn" style="background:var(--primary-light);color:var(--primary);justify-content:flex-start;font-weight:600;font-size:0.88rem">📐 TIU – Tes Intelegensia Umum</a>
+            <a href="tryout.html?cat=twk" class="btn" style="background:#ECFDF5;color:var(--success);justify-content:flex-start;font-weight:600;font-size:0.88rem">🏛️ TWK – Tes Wawasan Kebangsaan</a>
+            <a href="tryout.html?cat=tkp" class="btn" style="background:var(--accent-light);color:#D97706;justify-content:flex-start;font-weight:600;font-size:0.88rem">🧠 TKP – Tes Karakteristik Pribadi</a>
+            <a href="tryout.html?mode=full" class="btn btn-primary" style="justify-content:center;font-size:0.88rem">🚀 Simulasi CAT Penuh (3 Bagian)</a>
+          </div>
+        </div>
+        <!-- Program 30 Hari Today -->
+        <div style="background:white;border:1.5px solid var(--gray-100);border-radius:var(--radius-lg);padding:1.4rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem">
+            <h3 style="font-size:0.95rem;font-weight:700">📅 Program 30 Hari</h3>
+            <a href="program30.html" style="font-size:0.8rem;color:var(--primary);font-weight:600">Detail →</a>
+          </div>
+          <div id="todayProgram">
+            <div style="text-align:center;padding:1.5rem;color:var(--gray-400)">
+              <div style="font-size:2rem;margin-bottom:0.5rem">📅</div>
+              <div style="font-size:0.85rem">Memuat program hari ini...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIWAYAT TRY OUT -->
+      <div class="table-wrapper">
+        <div class="table-header">
+          <span class="table-title">📋 Riwayat Try Out Terakhir</span>
+          <a href="tryout.html" class="btn btn-secondary btn-sm">Mulai Try Out Baru</a>
+        </div>
+        <div id="historyTable">
+          <div style="text-align:center;padding:3rem;color:var(--gray-400)">
+            <div style="font-size:2.5rem;margin-bottom:0.75rem">📝</div>
+            <div style="font-weight:600;margin-bottom:0.3rem">Belum ada riwayat try out</div>
+            <div style="font-size:0.85rem">Mulai try out pertamamu sekarang!</div>
+            <a href="tryout.html" class="btn btn-primary btn-sm" style="margin-top:1rem">Mulai Try Out</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!auth.requireAuth()) return;
+  const user = auth.getUser();
+
+  // Greeting
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Selamat Pagi' : hour < 15 ? 'Selamat Siang' : hour < 18 ? 'Selamat Sore' : 'Selamat Malam';
+  document.getElementById('topbarGreet').textContent = `${greet}, ${user.name.split(' ')[0]}! 👋`;
+
+  // Sidebar user
+  document.getElementById('sidebarUser').innerHTML = `
+    <div class="sidebar-user-avatar">${user.name.charAt(0).toUpperCase()}</div>
+    <div class="sidebar-user-info">
+      <div class="name">${user.name}</div>
+      <div class="role">${user.plan === 'free' ? 'Paket Gratis' : user.plan === 'pro' ? 'Paket Pro' : 'Paket Premium'}</div>
+    </div>`;
+  document.getElementById('topbarAvatar').textContent = user.name.charAt(0).toUpperCase();
+
+  // Plan alert
+  if (user.plan === 'free') {
+    document.getElementById('planAlert').innerHTML = `
+      <div class="alert alert-info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;border-left:4px solid var(--primary)">
+        <div>
+          <div style="font-weight:700">⚡ Status Akun: Paket Gratis</div>
+          <div style="font-size:0.83rem;color:var(--gray-700);margin-top:0.2rem">
+            Akses aktif: <strong>Try Out 30 Soal</strong>. Fitur e-book, program 30 hari, pembahasan lengkap, dan simulasi CAT 100 soal terkunci (khusus Pro/VIP).
+          </div>
+        </div>
+        <a href="bayar.html" class="btn btn-primary btn-sm">💳 Upgrade ke Pro</a>
+      </div>`;
+    document.getElementById('statDay').textContent = '🔒 Pro';
+    document.getElementById('dayPct').textContent = 'Terkunci';
+    document.getElementById('statEbook').textContent = '🔒 Pro';
+  }
+
+  // Load stats
+  const history = storage.get('siaplulus_history_' + user.id, []);
+  document.getElementById('statTO').textContent = history.length;
+  document.getElementById('totattempt').textContent = history.length + 'x';
+  if (history.length > 0) {
+    const avg = Math.round(history.reduce((s, h) => s + (h.score || 0), 0) / history.length);
+    document.getElementById('statSkor').textContent = avg;
+  }
+
+  const prog = storage.get('siaplulus_prog30_' + user.id, { day: 0, done: [] });
+  if (user.plan !== 'free') {
+    document.getElementById('statDay').textContent = prog.done.length + '/30';
+    document.getElementById('dayPct').textContent = Math.round(prog.done.length / 30 * 100) + '%';
+    document.getElementById('statEbook').textContent = storage.get('siaplulus_ebooks_' + user.id, []).length;
+  }
+
+  // Quick actions customization for Free vs Pro
+  if (user.plan === 'free') {
+    const quickActionsContainer = document.querySelector('#pageContent > div:nth-of-type(3) > div:first-child > div:last-child');
+    if (quickActionsContainer) {
+      quickActionsContainer.innerHTML = `
+        <a href="tryout.html?mode=free30" class="btn" style="background:#059669;color:white;justify-content:center;font-weight:700;font-size:0.88rem">🎯 Mulai Try Out Gratis (30 Soal)</a>
+        <a href="tryout.html" class="btn" style="background:var(--gray-100);color:var(--gray-600);justify-content:space-between;font-size:0.85rem"><span>📐 TIU – 20 Bentuk HOTS</span><span class="badge badge-gray">🔒 Pro</span></a>
+        <a href="tryout.html" class="btn" style="background:var(--gray-100);color:var(--gray-600);justify-content:space-between;font-size:0.85rem"><span>🏛️ TWK – 8 Pokok Bahasan</span><span class="badge badge-gray">🔒 Pro</span></a>
+        <a href="tryout.html" class="btn" style="background:var(--gray-100);color:var(--gray-600);justify-content:space-between;font-size:0.85rem"><span>🧠 TKP – 6 Kompetensi</span><span class="badge badge-gray">🔒 Pro</span></a>
+        <a href="tryout.html?mode=full" class="btn btn-secondary" style="justify-content:center;font-size:0.85rem">🔒 Simulasi CAT 100 Soal (Khusus Pro)</a>
+      `;
+    }
+  }
+
+  // Today's program
+  renderTodayProgram(user, prog);
+
+  // History table
+  if (history.length > 0) {
+    const rows = history.slice(0, 5).map(h => `
+      <tr>
+        <td><strong>${h.label}</strong></td>
+        <td><span class="badge badge-primary">${h.category}</span></td>
+        <td><strong style="color:${h.score >= 80 ? 'var(--success)' : h.score >= 60 ? 'var(--warning)' : 'var(--danger)'}">${h.score}</strong></td>
+        <td>${h.correct}/${h.total}</td>
+        <td>${h.date}</td>
+        <td><a href="pembahasan.html?id=${h.id}" class="btn btn-secondary btn-sm">Pembahasan</a></td>
+      </tr>`).join('');
+    document.getElementById('historyTable').innerHTML = `
+      <table>
+        <thead><tr><th>Materi</th><th>Kategori</th><th>Skor</th><th>Benar/Total</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+});
+
+function renderTodayProgram(user, prog) {
+  if (user.plan === 'free') {
+    document.getElementById('todayProgram').innerHTML = `
+      <div style="background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:var(--radius);padding:1.25rem;text-align:center">
+        <div style="font-size:2rem;margin-bottom:0.4rem">🔒</div>
+        <div style="font-weight:700;font-size:0.95rem;color:#92400E;margin-bottom:0.3rem">Program 30 Hari Terkunci</div>
+        <div style="font-size:0.8rem;color:#78350F;margin-bottom:1rem;line-height:1.4">
+          Akun Gratis Anda hanya mencakup Try Out 30 Soal. Upgrade ke Pro untuk membuka kurikulum harian khatam 3–5 bentuk soal!
+        </div>
+        <a href="bayar.html" class="btn btn-primary btn-block btn-sm">💳 Buka dengan Pro</a>
+      </div>`;
+    return;
+  }
+
+  const PROGRAM = window.PROGRAM_30 || generateProgram30();
+  const today = prog.done.length;
+  if (today >= 30) {
+    document.getElementById('todayProgram').innerHTML = `<div style="text-align:center;padding:1.5rem"><div style="font-size:2rem;margin-bottom:0.5rem">🎉</div><div style="font-weight:700;color:var(--success)">Selamat! 30 Hari Khatam!</div></div>`;
+    return;
+  }
+  const dayPlan = PROGRAM[today];
+  document.getElementById('todayProgram').innerHTML = `
+    <div style="background:var(--primary-light);border-radius:var(--radius);padding:1rem;margin-bottom:0.75rem">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--primary);margin-bottom:0.3rem">HARI ${today + 1} DARI 30</div>
+      <div style="font-weight:700;font-size:0.95rem">${dayPlan.title}</div>
+    </div>
+    <div style="font-size:0.82rem;color:var(--gray-600);margin-bottom:0.75rem">${dayPlan.topics.map(t => '• ' + t).join('<br>')}</div>
+    <a href="tryout.html?day=${today + 1}" class="btn btn-primary btn-block btn-sm">🎯 Mulai Latihan Hari Ini</a>`;
+}
+
+function generateProgram30() {
+  const days = [];
+  const cats = window.TRY_OUT_CATEGORIES;
+  if (!cats) return [];
+  const tiu = cats.tiu.subtypes;
+  const twk = cats.twk.subtypes;
+  const tkp = cats.tkp.subtypes;
+  // 20 TIU days
+  let d = 0;
+  for (let i = 0; i < tiu.length; i += 3) {
+    const batch = tiu.slice(i, i + 3);
+    days.push({ title: 'TIU – ' + batch.map(b => b.label).join(' & '), topics: batch.map(b => b.label + ' (' + b.soal + ' soal)') });
+    d++;
+  }
+  // TWK days
+  for (let i = 0; i < twk.length; i += 2) {
+    const batch = twk.slice(i, i + 2);
+    days.push({ title: 'TWK – ' + batch.map(b => b.label).join(' & '), topics: batch.map(b => b.label + ' (' + b.soal + ' soal)') });
+  }
+  // TKP days
+  for (let i = 0; i < tkp.length; i += 2) {
+    const batch = tkp.slice(i, i + 2);
+    days.push({ title: 'TKP – ' + batch.map(b => b.label).join(' & '), topics: batch.map(b => b.label + ' (' + b.soal + ' soal)') });
+  }
+  while (days.length < 30) {
+    days.push({ title: 'Review & Simulasi CAT Penuh', topics: ['Simulasi CAT 3 Bagian (TIU+TWK+TKP)', 'Analisis nilai dan evaluasi'] });
+  }
+  window.PROGRAM_30 = days;
+  return days;
+}
+</script>
+</body>
+</html>

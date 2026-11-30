@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <a href="../index.html" style="display:inline-flex;align-items:center;gap:0.5rem;text-decoration:none">
+        <div class="navbar-logo" style="width:40px;height:40px;font-size:1.3rem">S</div>
+        <span class="navbar-name">Siap<span>Lulus</span></span>
+      </a>
+    </div>
+    <h1 class="auth-title">Selamat Datang Kembali 👋</h1>
+    <p class="auth-subtitle">Masuk untuk melanjutkan belajarmu</p>
+
+    <div id="alertBox"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" placeholder="email@contoh.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="display:flex;justify-content:space-between">
+          Password
+          <a href="#" style="font-weight:500;color:var(--primary);font-size:0.82rem">Lupa password?</a>
+        </label>
+        <div style="position:relative">
+          <input type="password" class="form-control" id="password" placeholder="Masukkan password" required />
+          <button type="button" onclick="togglePwd('password')" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;font-size:1.1rem;color:var(--gray-400)">👁</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.25rem">
+        <input type="checkbox" id="remember" style="width:16px;height:16px;accent-color:var(--primary)" />
+        <label for="remember" style="font-size:0.85rem;color:var(--gray-600);cursor:pointer">Ingat saya</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">Masuk</button>
+    </form>
+
+    <div class="form-divider"><span>atau</span></div>
+
+    <div style="background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:0.9rem;margin-bottom:1.25rem">
+      <p style="font-size:0.78rem;font-weight:700;color:var(--gray-500);margin-bottom:0.6rem;text-transform:uppercase;letter-spacing:0.05em">🔑 Demo Login</p>
+      <div style="display:flex;flex-direction:column;gap:0.4rem">
+        <button onclick="demoLogin('pro')" class="btn btn-sm" style="background:#ECFDF5;color:var(--success);justify-content:flex-start;font-size:0.8rem">👤 Pengguna Pro → budi@email.com / user123</button>
+        <button onclick="demoLogin('free')" class="btn btn-sm" style="background:var(--gray-100);color:var(--gray-600);justify-content:flex-start;font-size:0.8rem">👤 Pengguna Free → siti@email.com / user123</button>
+      </div>
+    </div>
+
+    <p style="text-align:center;font-size:0.88rem;color:var(--gray-500)">
+      Belum punya akun? <a href="register.html" style="color:var(--primary);font-weight:600">Daftar Gratis</a>
+    </p>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+function togglePwd(id) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+function showAlert(msg, type='danger') {
+  const box = document.getElementById('alertBox');
+  box.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+function demoLogin(role) {
+  const map = {
+    pro: { email:'budi@email.com', password:'user123' },
+    free: { email:'siti@email.com', password:'user123' }
+  };
+  document.getElementById('email').value = map[role].email;
+  document.getElementById('password').value = map[role].password;
+}
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Memproses...';
+
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const password = document.getElementById('password').value;
+
+  try {
+    let user;
+    if (api.isOnline()) {
+      const data = await api.post('/api/auth/login', { email, password });
+      api.setToken(data.token);
+      user = data.user;
+    } else {
+      const users = getUsers();
+      user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+      if (!user) throw new Error('Email atau password salah. Coba lagi.');
+      if (!user.active) throw new Error('Akun kamu tidak aktif. Hubungi admin.');
+    }
+
+    auth.setUser(user);
+    showToast('Berhasil masuk! Selamat datang, ' + user.name.split(' ')[0], 'success');
+    setTimeout(() => {
+      if (user.role === 'admin') window.location.href = 'admin/dashboard.html';
+      else window.location.href = 'dashboard.html';
+    }, 600);
+  } catch (err) {
+    showAlert('❌ ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Masuk';
+  }
+});
+</script>
+</body>
+</html>

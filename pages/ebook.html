@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download E-Book – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="navbar-logo">S</div><span class="navbar-name">Siap<span>Lulus</span></span></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+        <a href="tryout.html" class="sidebar-link"><span class="icon">📝</span> Try Out</a>
+        <a href="ebook.html" class="sidebar-link active"><span class="icon">📚</span> Download E-Book</a>
+        <a href="pembahasan.html" class="sidebar-link"><span class="icon">🔍</span> Pembahasan Soal</a>
+        <a href="program30.html" class="sidebar-link"><span class="icon">📅</span> Program 30 Hari</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Profil Saya</a>
+        <a href="statistik.html" class="sidebar-link"><span class="icon">📊</span> Statistik Nilai</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user" id="sidebarUser"></div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">📚 Download E-Book</span>
+      </div>
+      <div class="topbar-actions">
+        <div id="topbarAvatar" class="sidebar-user-avatar" style="cursor:pointer">?</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- SEARCH & FILTER -->
+      <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center">
+        <div style="flex:1;min-width:200px;position:relative">
+          <span style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);color:var(--gray-400)">🔍</span>
+          <input type="text" id="ebookSearch" class="form-control" style="padding-left:2.2rem" placeholder="Cari e-book..." oninput="filterEbooks()" />
+        </div>
+        <select id="ebookFilter" class="form-control" style="width:auto" onchange="filterEbooks()">
+          <option value="">Semua Kategori</option>
+          <option value="cpns">CPNS</option>
+          <option value="tni">TNI</option>
+          <option value="polri">POLRI</option>
+          <option value="kedinasan">Kedinasan</option>
+          <option value="tiu">TIU</option>
+          <option value="twk">TWK</option>
+          <option value="tkp">TKP</option>
+        </select>
+        <select id="ebookPlan" class="form-control" style="width:auto" onchange="filterEbooks()">
+          <option value="">Semua Paket</option>
+          <option value="free">Gratis</option>
+          <option value="pro">Pro</option>
+          <option value="premium">Premium</option>
+        </select>
+      </div>
+
+      <!-- PLAN NOTICE -->
+      <div id="planNotice" style="margin-bottom:1.5rem"></div>
+
+      <!-- EBOOK GRID -->
+      <div id="ebookGrid" class="ebook-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DOWNLOAD MODAL -->
+<div class="modal-overlay" id="downloadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="dlModalTitle">Download E-Book</h3>
+      <button class="modal-close" onclick="closeModal('downloadModal')">✕</button>
+    </div>
+    <div id="dlModalContent"></div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+const EBOOKS = [
+  { id:1, title:'Panduan Lengkap TIU CPNS', desc:'1.050+ soal TIU dengan 20 bentuk soal, pembahasan lengkap step-by-step dari level mudah hingga sulit.', emoji:'📐', bg:'#EFF6FF', pages:320, downloads:4820, plan:'free', cat:'tiu', size:'12.5 MB', year:2024 },
+  { id:2, title:'Master TWK – Wawasan Kebangsaan', desc:'Panduan lengkap TWK: Pancasila, UUD 1945, Bhinneka Tunggal Ika, NKRI, dan Nasionalisme dengan soal latihan.', emoji:'🏛️', bg:'#ECFDF5', pages:218, downloads:3650, plan:'free', cat:'twk', size:'8.2 MB', year:2024 },
+  { id:3, title:'Buku Pintar TKP CPNS', desc:'Strategi mengerjakan TKP agar mendapat skor tertinggi. Dilengkapi soal situasional dan kunci pengerjaan.', emoji:'🧠', bg:'#FEF3C7', pages:185, downloads:2980, plan:'pro', cat:'tkp', size:'7.1 MB', year:2024 },
+  { id:4, title:'Simulasi CAT BKN Lengkap', desc:'50 paket simulasi CAT BKN dengan 100 soal per paket. Format persis seperti ujian asli.', emoji:'🖥️', bg:'#F3E8FF', pages:450, downloads:5120, plan:'pro', cat:'cpns', size:'18.4 MB', year:2024 },
+  { id:5, title:'Strategi Lulus CPNS 30 Hari', desc:'Panduan belajar sistematis 30 hari untuk lulus CPNS. Jadwal harian, target nilai, dan tips psikologi ujian.', emoji:'🎯', bg:'#FEE2E2', pages:95, downloads:7230, plan:'free', cat:'cpns', size:'4.8 MB', year:2024 },
+  { id:6, title:'Soal TNI – Akademi & Bintara', desc:'Bank soal khusus seleksi TNI: matematika dasar, pengetahuan umum, dan wawasan kebangsaan.', emoji:'⚔️', bg:'#FEF3C7', pages:265, downloads:1840, plan:'pro', cat:'tni', size:'10.2 MB', year:2024 },
+  { id:7, title:'Panduan Seleksi POLRI Bintara', desc:'Materi lengkap seleksi POLRI: akademik, psikologi, dan wawasan kebangsaan khusus Polri.', emoji:'👮', bg:'#ECFDF5', pages:230, downloads:2110, plan:'pro', cat:'polri', size:'9.5 MB', year:2024 },
+  { id:8, title:'Sukses Masuk STAN PKN STAN', desc:'Strategi khusus seleksi PKN STAN: TPS Kemampuan Kuantitatif dan TPS Kemampuan Verbal lengkap.', emoji:'🎓', bg:'#EFF6FF', pages:198, downloads:3450, plan:'premium', cat:'kedinasan', size:'8.8 MB', year:2024 },
+  { id:9, title:'Master Deret & Pola Angka', desc:'Khusus 20 bentuk soal TIU deret angka, huruf, dan pola. Dengan 300+ soal latihan dan trik cepat.', emoji:'🔢', bg:'#EFF6FF', pages:155, downloads:2760, plan:'pro', cat:'tiu', size:'6.3 MB', year:2024 },
+  { id:10, title:'Rumus Cepat Matematika CPNS', desc:'Kumpulan rumus shortcut untuk soal TIU matematika. Kuasai dalam 7 hari!', emoji:'➕', bg:'#ECFDF5', pages:88, downloads:4120, plan:'free', cat:'tiu', size:'3.5 MB', year:2024 },
+  { id:11, title:'Panduan Masuk IPDN', desc:'Materi lengkap seleksi IPDN: TPA, TKD, dan wawasan pemerintahan daerah.', emoji:'🏛️', bg:'#FEE2E2', pages:210, downloads:1560, plan:'premium', cat:'kedinasan', size:'9.1 MB', year:2024 },
+  { id:12, title:'500 Soal TKP + Kunci Jawaban', desc:'500 soal TKP pilihan dengan kunci jawaban dan penjelasan nilai per pilihan jawaban.', emoji:'💡', bg:'#F3E8FF', pages:245, downloads:3880, plan:'pro', cat:'tkp', size:'11.2 MB', year:2024 },
+];
+
+let currentUser = null;
+let currentEbooks = [];
+let filteredEbooks = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!auth.requireAuth()) return;
+  currentUser = auth.getUser();
+  document.getElementById('sidebarUser').innerHTML = `<div class="sidebar-user-avatar">${currentUser.name.charAt(0)}</div><div class="sidebar-user-info"><div class="name">${currentUser.name}</div><div class="role">${currentUser.plan}</div></div>`;
+  document.getElementById('topbarAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  if (currentUser.plan === 'free') {
+    document.getElementById('planNotice').innerHTML = `
+      <div class="alert alert-info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;border-left:4px solid var(--primary)">
+        <div>
+          <div style="font-weight:700">🔒 Akses E-Book Terkunci untuk Akun Gratis</div>
+          <div style="font-size:0.82rem;color:var(--gray-600);margin-top:0.2rem">Fitur akun gratis hanya mencakup <strong>Try Out 30 Soal</strong> dan tidak ada kelebihan lain. Upgrade ke Paket Pro untuk mengunduh seluruh katalog e-book.</div>
+        </div>
+        <a href="bayar.html" class="btn btn-primary btn-sm">💳 Upgrade ke Pro</a>
+      </div>`;
+  }
+  
+  // Load from storage or default
+  currentEbooks = storage.get('ebooks');
+  if (!currentEbooks || currentEbooks.length === 0) {
+    currentEbooks = EBOOKS;
+    storage.set('ebooks', currentEbooks);
+  }
+  filteredEbooks = [...currentEbooks];
+
+  renderEbooks();
+});
+
+function filterEbooks() {
+  const q = document.getElementById('ebookSearch').value.toLowerCase();
+  const cat = document.getElementById('ebookFilter').value;
+  const plan = document.getElementById('ebookPlan').value;
+  filteredEbooks = currentEbooks.filter(e => {
+    return (!q || e.title.toLowerCase().includes(q) || e.desc.toLowerCase().includes(q))
+      && (!cat || e.cat === cat)
+      && (!plan || e.plan === plan);
+  });
+  renderEbooks();
+}
+
+function renderEbooks() {
+  const grid = document.getElementById('ebookGrid');
+  if (filteredEbooks.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--gray-400)">📚 Tidak ada e-book yang ditemukan.</div>';
+    return;
+  }
+  grid.innerHTML = filteredEbooks.map(e => {
+    // Akun gratis HANYA memiliki akses try out 30 soal dan tidak ada kelebihan lain (tanpa ebook)
+    const canDownload = currentUser.plan !== 'free';
+    const planLabels = { free: 'Gratis', pro: 'Pro', premium: 'Premium' };
+    const downloaded = storage.get('siaplulus_ebooks_' + currentUser.id, []).includes(e.id);
+    return `
+      <div class="ebook-card">
+        <div class="ebook-cover" style="background:${e.bg}"><span>${e.emoji}</span></div>
+        <div class="ebook-info">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.3rem">
+            <span class="badge ${e.plan==='free'?'badge-success':e.plan==='pro'?'badge-primary':'badge-warning'}" style="font-size:0.68rem">${planLabels[e.plan]}</span>
+            ${downloaded ? '<span class="badge badge-success" style="font-size:0.68rem">✓ Diunduh</span>' : ''}
+          </div>
+          <h3>${e.title}</h3>
+          <p>${e.desc}</p>
+          <div class="ebook-meta">
+            <span class="ebook-pages">📄 ${e.pages} hal · ${e.size}</span>
+            <span class="ebook-dl">⬇️ ${formatNum(e.downloads)}</span>
+          </div>
+          <button onclick="handleDownload(${e.id})" class="btn btn-block btn-sm ${canDownload ? 'btn-primary' : 'btn-secondary'}">
+            ${canDownload ? (downloaded ? '⬇️ Download Lagi' : '⬇️ Download PDF') : '🔒 Khusus Member Pro'}
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function handleDownload(ebookId) {
+  const e = currentEbooks.find(x => x.id === ebookId) || EBOOKS.find(x => x.id === ebookId);
+  if (!e) return;
+  
+  // Akun gratis tidak memiliki akses download ebook
+  const canDownload = currentUser.plan !== 'free';
+  if (!canDownload) {
+    document.getElementById('dlModalTitle').textContent = '🔒 Download E-Book Terkunci';
+    document.getElementById('dlModalContent').innerHTML = `
+      <div style="text-align:center;padding:1.5rem 0">
+        <div style="width:64px;height:64px;border-radius:50%;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem">💎</div>
+        <h4 style="font-size:1.1rem;font-weight:800;color:var(--gray-900);margin-bottom:0.4rem">E-Book Eksklusif Member Pro</h4>
+        <p style="font-size:0.88rem;color:var(--gray-600);margin-bottom:1.5rem;line-height:1.5">
+          Akun Gratis Anda <strong>hanya memiliki akses Try Out 30 Soal dan tidak ada kelebihan lain</strong>.<br>
+          Silakan upgrade ke <strong>Paket Pro</strong> untuk mengunduh e-book <strong>"${e.title}"</strong> dan seluruh katalog kisi-kisi lainnya!
+        </p>
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+          <a href="bayar.html" class="btn btn-primary">💳 Bayar & Upgrade ke Pro (Rp99.000)</a>
+          <button onclick="closeModal('downloadModal')" class="btn btn-secondary">Tutup</button>
+        </div>
+      </div>`;
+    openModal('downloadModal');
+    return;
+  }
+  // Mark as downloaded
+  const dlKey = 'siaplulus_ebooks_' + currentUser.id;
+  const dls = storage.get(dlKey, []);
+  if (!dls.includes(ebookId)) { dls.push(ebookId); storage.set(dlKey, dls); }
+  
+  document.getElementById('dlModalTitle').textContent = '⬇️ ' + e.title;
+  document.getElementById('dlModalContent').innerHTML = `
+    <div style="text-align:center;padding:1.5rem 0">
+      <div style="font-size:3rem;margin-bottom:1rem">${e.emoji}</div>
+      <p style="font-size:0.95rem;margin-bottom:0.5rem;font-weight:600">${e.title}</p>
+      <p style="font-size:0.85rem;color:var(--gray-500);margin-bottom:1.5rem">${e.pages} halaman · ${e.size} · Tahun ${e.year}</p>
+      <div class="alert alert-success" style="margin-bottom:1.25rem;text-align:left">
+        ✅ <strong>E-book siap didownload!</strong> File resmi berformat PDF siap diunduh ke perangkat Anda.
+      </div>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+        <button onclick="simulateDownload('${e.title}');closeModal('downloadModal');" class="btn btn-primary">⬇️ Download Sekarang</button>
+        <button onclick="closeModal('downloadModal')" class="btn btn-ghost">Tutup</button>
+      </div>
+    </div>`;
+  openModal('downloadModal');
+  renderEbooks();
+}
+
+function simulateDownload(title) {
+  showToast('📥 Mengunduh "' + title + '"...', 'info');
+  setTimeout(() => showToast('✅ "' + title + '" berhasil diunduh!', 'success'), 1500);
+}
+</script>
+</body>
+</html>

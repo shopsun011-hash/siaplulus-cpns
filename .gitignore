@@ -1,0 +1,15 @@
+# Dependencies & Runtime
+node_modules/
+.vercel/
+.env
+.env.local
+
+# Local SQLite database & secrets (never commit live user data or secrets)
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+server/data/.jwt_secret
+
+# OS / Editor
+.DS_Store
+Thumbs.db

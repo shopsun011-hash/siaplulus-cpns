@@ -1,0 +1,12 @@
+{
+  "name": "siaplulus-cpns",
+  "version": "2.0.0",
+  "description": "Platform Belajar & Try Out CAT CPNS, Kedinasan, TNI & POLRI dengan Database SQLite WAL",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

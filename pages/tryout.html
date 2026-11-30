@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Try Out – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="navbar-logo">S</div>
+      <span class="navbar-name">Siap<span>Lulus</span></span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+        <a href="tryout.html" class="sidebar-link active"><span class="icon">📝</span> Try Out</a>
+        <a href="ebook.html" class="sidebar-link"><span class="icon">📚</span> Download E-Book</a>
+        <a href="pembahasan.html" class="sidebar-link"><span class="icon">🔍</span> Pembahasan Soal</a>
+        <a href="program30.html" class="sidebar-link"><span class="icon">📅</span> Program 30 Hari</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Profil Saya</a>
+        <a href="statistik.html" class="sidebar-link"><span class="icon">📊</span> Statistik Nilai</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser"></div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">📝 Try Out CBT / CAT</span>
+      </div>
+      <div class="topbar-actions">
+        <div id="topbarPlanBadge" style="font-size:0.75rem;font-weight:700;padding:0.25rem 0.65rem;border-radius:var(--radius-full);background:var(--gray-100);color:var(--gray-700)">-</div>
+        <div id="topbarAvatar" class="sidebar-user-avatar" style="cursor:pointer" onclick="location.href='profile.html'">?</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- SELECTION VIEW -->
+      <div id="selectionView">
+        <div style="margin-bottom:1.5rem">
+          <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:0.3rem">Pusat Try Out CPNS, Kedinasan, TNI & POLRI</h2>
+          <p style="font-size:0.88rem;color:var(--gray-500)">Soal resmi HOTS dari berkas BKN: TIU (20 Bentuk), TWK (104 Soal), dan TKP (Skala 1–5).</p>
+        </div>
+
+        <!-- FREE USER NOTICE BANNER -->
+        <div id="freeUserBanner" style="display:none;margin-bottom:1.5rem">
+          <div class="alert alert-info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;border-left:4px solid var(--primary)">
+            <div>
+              <div style="font-weight:800;font-size:0.9rem;display:flex;align-items:center;gap:0.4rem">
+                <span>⚡ Paket Anda: Akun Gratis</span>
+                <span class="badge badge-gray" style="font-size:0.7rem">Free Tier</span>
+              </div>
+              <div style="font-size:0.82rem;color:var(--gray-700);margin-top:0.25rem">
+                Fitur akun gratis <strong>hanya memiliki akses Try Out 30 Soal</strong> (10 TIU + 10 TWK + 10 TKP). Simulasi penuh 100 soal, modul per materi, e-book, dan program 30 hari adalah fitur eksklusif member Pro/VIP.
+              </div>
+            </div>
+            <button onclick="location.href='bayar.html'" class="btn btn-primary btn-sm">⭐ Upgrade ke Pro</button>
+          </div>
+        </div>
+
+        <!-- TWO MAIN EXAM CARDS (GRID) -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;margin-bottom:1.75rem">
+          <!-- CARD 1: TRY OUT GRATIS (30 SOAL) -->
+          <div style="background:linear-gradient(135deg,#047857,#10B981);border-radius:var(--radius-xl);padding:1.75rem;color:white;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow-md)">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+                <span class="badge" style="background:rgba(255,255,255,0.25);color:white;font-weight:700">🎯 Akses Gratis & Pro</span>
+                <span style="font-size:0.8rem;font-weight:700;opacity:0.9">⏱ 30 Menit</span>
+              </div>
+              <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:0.5rem;color:white">Try Out Latihan 30 Soal</h3>
+              <p style="font-size:0.85rem;opacity:0.92;line-height:1.5;margin-bottom:1rem">
+                Paket latihan cepat 30 soal resmi: <strong>10 Soal TIU HOTS</strong> + <strong>10 Soal TWK</strong> + <strong>10 Soal TKP</strong> (Skala 1–5). Standar passing grade 70%.
+              </p>
+              <div style="display:flex;gap:0.75rem;flex-wrap:wrap;font-size:0.78rem;margin-bottom:1.25rem;opacity:0.9">
+                <span style="background:rgba(0,0,0,0.15);padding:0.25rem 0.6rem;border-radius:var(--radius-full)">📐 10 TIU HOTS</span>
+                <span style="background:rgba(0,0,0,0.15);padding:0.25rem 0.6rem;border-radius:var(--radius-full)">🏛️ 10 TWK Resmi</span>
+                <span style="background:rgba(0,0,0,0.15);padding:0.25rem 0.6rem;border-radius:var(--radius-full)">🧠 10 TKP Skala 1-5</span>
+              </div>
+            </div>
+            <button onclick="startFreeTryOut30()" class="btn btn-white btn-lg" style="color:#047857;font-weight:800;justify-content:center">
+              🚀 Mulai Try Out 30 Soal
+            </button>
+          </div>
+
+          <!-- CARD 2: SIMULASI CAT BKN PENUH (100 SOAL) -->
+          <div id="fullCatCard" style="background:linear-gradient(135deg,var(--primary),#1E40AF);border-radius:var(--radius-xl);padding:1.75rem;color:white;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow-md);position:relative">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+                <span class="badge" style="background:#F59E0B;color:white;font-weight:800">⭐ Khusus Pro & VIP</span>
+                <span style="font-size:0.8rem;font-weight:700;opacity:0.9">⏱ 100 Menit</span>
+              </div>
+              <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:0.5rem;color:white">Simulasi CAT BKN Penuh (100 Soal)</h3>
+              <p style="font-size:0.85rem;opacity:0.92;line-height:1.5;margin-bottom:1rem">
+                Simulasi ujian riil CAT BKN lengkap: 35 TIU (PG 80) + 30 TWK (PG 65) + 35 TKP (PG 166). Menguji ketahanan waktu dan strategi passing grade.
+              </p>
+              <div style="display:flex;gap:0.75rem;flex-wrap:wrap;font-size:0.78rem;margin-bottom:1.25rem;opacity:0.9">
+                <span style="background:rgba(0,0,0,0.15);padding:0.25rem 0.6rem;border-radius:var(--radius-full)">📐 35 TIU (PG 80)</span>
+                <span style="background:rgba(0,0,0,0.15);padding:0.25rem 0.6rem;border-radius:var(--radius-full)">🏛️ 30 TWK (PG 65)</span>
+                <span style="background:rgba(0,0,0,0.15);padding:0.25rem 0.6rem;border-radius:var(--radius-full)">🧠 35 TKP (PG 166)</span>
+              </div>
+            </div>
+            <button id="btnFullCatAction" onclick="handleFullCatClick()" class="btn btn-white btn-lg" style="color:var(--primary);font-weight:800;justify-content:center">
+              🚀 Mulai Simulasi Penuh
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION: PAKET TRY OUT LENGKAP (30 PAKET) -->
+        <div style="margin-bottom:1.75rem">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem">
+            <div>
+              <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.2rem">📦 Paket Try Out Tersedia (30 Paket)</h3>
+              <p style="font-size:0.85rem;color:var(--gray-500)">Pilih paket bundel atau simulasi khusus yang sesuai kebutuhanmu.</p>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem">
+
+            <!-- Paket 1: Gratis 30 Soal -->
+            <div style="border:2px solid #10B981;border-radius:var(--radius-xl);padding:1.1rem;background:#F0FDF4;position:relative">
+              <span style="position:absolute;top:0.6rem;right:0.7rem;background:#10B981;color:white;font-size:0.68rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:var(--radius-full)">GRATIS</span>
+              <div style="font-size:1.6rem;margin-bottom:0.4rem">🎯</div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem">Try Out Gratis 30 Soal</div>
+              <div style="font-size:0.78rem;color:#065F46;margin-bottom:0.75rem">10 TIU + 10 TWK + 10 TKP · 30 menit</div>
+              <button onclick="startFreeTryOut30()" class="btn btn-sm" style="background:#10B981;color:white;width:100%;justify-content:center;font-weight:700">▶ Mulai</button>
+            </div>
+
+            <!-- Paket 2: Simulasi CAT Penuh -->
+            <div id="pkgFullCat" style="border:2px solid var(--primary);border-radius:var(--radius-xl);padding:1.1rem;background:#EFF6FF;position:relative">
+              <span style="position:absolute;top:0.6rem;right:0.7rem;background:#F59E0B;color:white;font-size:0.68rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:var(--radius-full)">PRO</span>
+              <div style="font-size:1.6rem;margin-bottom:0.4rem">🏆</div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem">Simulasi CAT BKN Penuh</div>
+              <div style="font-size:0.78rem;color:#1E40AF;margin-bottom:0.75rem">35 TIU + 30 TWK + 35 TKP · 100 menit</div>
+              <button onclick="handleFullCatClick()" class="btn btn-sm" style="background:var(--primary);color:white;width:100%;justify-content:center;font-weight:700">▶ Mulai</button>
+            </div>
+
+            <!-- Paket 3: Mini TIU -->
+            <div style="border:2px solid #6366F1;border-radius:var(--radius-xl);padding:1.1rem;background:#EEF2FF;position:relative">
+              <span style="position:absolute;top:0.6rem;right:0.7rem;background:#F59E0B;color:white;font-size:0.68rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:var(--radius-full)">PRO</span>
+              <div style="font-size:1.6rem;margin-bottom:0.4rem">📐</div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem">Paket Mini TIU 15 Soal</div>
+              <div style="font-size:0.78rem;color:#4338CA;margin-bottom:0.75rem">15 soal TIU HOTS campuran · 20 menit</div>
+              <button onclick="startBundlePackage('miniTIU')" class="btn btn-sm" style="background:#6366F1;color:white;width:100%;justify-content:center;font-weight:700">▶ Mulai</button>
+            </div>
+
+            <!-- Paket 4: Mini TWK -->
+            <div style="border:2px solid #0891B2;border-radius:var(--radius-xl);padding:1.1rem;background:#ECFEFF;position:relative">
+              <span style="position:absolute;top:0.6rem;right:0.7rem;background:#F59E0B;color:white;font-size:0.68rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:var(--radius-full)">PRO</span>
+              <div style="font-size:1.6rem;margin-bottom:0.4rem">🏛️</div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem">Paket Mini TWK 15 Soal</div>
+              <div style="font-size:0.78rem;color:#0E7490;margin-bottom:0.75rem">15 soal TWK Wawasan Kebangsaan · 20 menit</div>
+              <button onclick="startBundlePackage('miniTWK')" class="btn btn-sm" style="background:#0891B2;color:white;width:100%;justify-content:center;font-weight:700">▶ Mulai</button>
+            </div>
+
+            <!-- Paket 5: Mini TKP -->
+            <div style="border:2px solid #D97706;border-radius:var(--radius-xl);padding:1.1rem;background:#FFFBEB;position:relative">
+              <span style="position:absolute;top:0.6rem;right:0.7rem;background:#F59E0B;color:white;font-size:0.68rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:var(--radius-full)">PRO</span>
+              <div style="font-size:1.6rem;margin-bottom:0.4rem">🧠</div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem">Paket Mini TKP 15 Soal</div>
+              <div style="font-size:0.78rem;color:#92400E;margin-bottom:0.75rem">15 soal TKP Situasional · 20 menit</div>
+              <button onclick="startBundlePackage('miniTKP')" class="btn btn-sm" style="background:#D97706;color:white;width:100%;justify-content:center;font-weight:700">▶ Mulai</button>
+            </div>
+
+            <!-- Paket 6: HOTS Challenge -->
+            <div style="border:2px solid #DC2626;border-radius:var(--radius-xl);padding:1.1rem;background:#FFF1F2;position:relative">
+              <span style="position:absolute;top:0.6rem;right:0.7rem;background:#DC2626;color:white;font-size:0.68rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:var(--radius-full)">PRO</span>
+              <div style="font-size:1.6rem;margin-bottom:0.4rem">🔥</div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem">HOTS Challenge TIU 20 Soal</div>
+              <div style="font-size:0.78rem;color:#991B1B;margin-bottom:0.75rem">20 soal TIU HOTS sulit · 25 menit</div>
+              <button onclick="startBundlePackage('hotsTIU')" class="btn btn-sm" style="background:#DC2626;color:white;width:100%;justify-content:center;font-weight:700">▶ Mulai</button>
+            </div>
+
+            <!-- Paket 7: Paket CPNS Terpadu -->
+            <div style="border:2px solid #7C3AED;border-radius:var(--radius-xl);padding:1.1rem;background:#F5F3FF;position:relative">
+              <span style="position:absolute;top:0.6rem;right:0.7rem;background:#F59E0B;color:white;font-size:0.68rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:var(--radius-full)">PRO</span>
+              <div style="font-size:1.6rem;margin-bottom:0.4rem">📋</div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem">Paket CPNS Terpadu 50 Soal</div>
+              <div style="font-size:0.78rem;color:#5B21B6;margin-bottom:0.75rem">20 TIU + 15 TWK + 15 TKP · 55 menit</div>
+              <button onclick="startBundlePackage('cpnsTerpadu')" class="btn btn-sm" style="background:#7C3AED;color:white;width:100%;justify-content:center;font-weight:700">▶ Mulai</button>
+            </div>
+
+            <!-- Paket 8: Kedinasan Fokus -->
+            <div style="border:2px solid #059669;border-radius:var(--radius-xl);padding:1.1rem;background:#F0FDF4;position:relative">
+              <span style="position:absolute;top:0.6rem;right:0.7rem;background:#F59E0B;color:white;font-size:0.68rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:var(--radius-full)">PRO</span>
+              <div style="font-size:1.6rem;margin-bottom:0.4rem">🎓</div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem">Paket Kedinasan Fokus</div>
+              <div style="font-size:0.78rem;color:#065F46;margin-bottom:0.75rem">25 TIU + 15 TWK · 40 menit</div>
+              <button onclick="startBundlePackage('kedinasan')" class="btn btn-sm" style="background:#059669;color:white;width:100%;justify-content:center;font-weight:700">▶ Mulai</button>
+            </div>
+
+          </div>
+          <div style="margin-top:0.75rem;font-size:0.8rem;color:var(--gray-500);text-align:center">
+            + <strong>34 Paket Latihan Per Bentuk Soal</strong> tersedia di bawah (TIU 20 bentuk, TWK 8 topik, TKP 6 kompetensi) · Total: <strong>42 Paket Try Out</strong>
+          </div>
+        </div>
+
+        <!-- SECTION: LATIHAN PER BENTUK MATERI -->
+        <div style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:0.5rem">
+          <div>
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.2rem">Latihan Intensif Per Bentuk Materi</h3>
+            <p style="font-size:0.85rem;color:var(--gray-500)">Pelajari dan latih spesifik 20 jenis soal TIU HOTS, TWK, dan TKP.</p>
+          </div>
+          <div id="categoryLockNotice" style="display:none">
+            <span class="badge badge-warning" style="font-size:0.75rem">🔒 Terkunci untuk Akun Gratis (Khusus Pro)</span>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs" data-tab-group="cats" style="margin-bottom:1.25rem">
+          <button class="tab-btn active" data-tab="tab-tiu" onclick="switchTab('cats','tab-tiu')">📐 TIU (20 Bentuk Soal HOTS)</button>
+          <button class="tab-btn" data-tab="tab-twk" onclick="switchTab('cats','tab-twk')">🏛️ TWK (8 Pokok Bahasan)</button>
+          <button class="tab-btn" data-tab="tab-tkp" onclick="switchTab('cats','tab-tkp')">🧠 TKP (6 Kompetensi)</button>
+        </div>
+
+        <!-- TIU -->
+        <div class="tab-panel active" id="tab-tiu" data-tab-group="cats">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem" id="tiuGrid"></div>
+        </div>
+        <!-- TWK -->
+        <div class="tab-panel" id="tab-twk" data-tab-group="cats">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem" id="twkGrid"></div>
+        </div>
+        <!-- TKP -->
+        <div class="tab-panel" id="tab-tkp" data-tab-group="cats">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem" id="tkpGrid"></div>
+        </div>
+      </div>
+
+      <!-- TRY OUT CBT VIEW -->
+      <div id="tryoutView" class="hidden">
+        <div class="tryout-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              <span id="toCategoryBadge" class="badge badge-primary">TIU</span>
+              <div class="tryout-title" id="toTitle">Try Out</div>
+            </div>
+            <div style="font-size:0.8rem;color:var(--gray-500);margin-top:0.25rem" id="toSubTitle"></div>
+          </div>
+          <div class="tryout-meta">
+            <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--gray-500)">
+              Soal <strong id="toProgress" style="color:var(--gray-900);font-size:0.95rem">1/30</strong>
+            </div>
+            <div class="tryout-timer" id="toTimer">⏱ 00:00</div>
+            <button onclick="confirmSubmitTryOut()" class="btn btn-danger btn-sm">Selesai Ujian</button>
+          </div>
+        </div>
+        <div class="tryout-body">
+          <div class="question-card" id="questionCard"></div>
+          <div class="question-nav-panel">
+            <div class="qnav-title">📋 Lembar Jawaban (Navigasi)</div>
+            <div class="qnav-grid" id="qnavGrid"></div>
+            <div class="qnav-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--primary)"></div> Dijawab</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--gray-100);border:1px solid var(--gray-300)"></div> Belum</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent-light);border:1px solid var(--accent)"></div> Ragu / Tandai</div>
+            </div>
+            <div class="nav-buttons">
+              <button type="button" onclick="prevQ()" id="btnPrevSide" class="btn btn-secondary btn-sm">← Sebelumnya</button>
+              <button type="button" onclick="toggleFlag()" class="btn btn-sm" id="btnFlag" style="background:var(--accent-light);color:#D97706">🚩 Ragu-ragu</button>
+              <button type="button" onclick="nextQ()" id="btnNextSide" class="btn btn-primary btn-sm">Selanjutnya →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT VIEW -->
+      <div id="resultView" class="hidden">
+        <div class="result-header">
+          <div class="result-score-circle" id="resultCircle">
+            <div class="result-score-num" id="resultScore">0</div>
+            <div class="result-score-label">SKOR AKHIR</div>
+          </div>
+          <h2 style="font-size:1.35rem;font-weight:800;margin-bottom:0.3rem" id="resultTitle">Hasil Try Out</h2>
+          <p style="font-size:0.88rem;color:var(--gray-500)" id="resultSubtitle"></p>
+          <div id="resultStatus" style="margin-top:1rem"></div>
+          <div style="display:flex;gap:0.75rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+            <button onclick="handleViewPembahasanClick()" class="btn btn-secondary">🔍 Lihat Pembahasan Soal</button>
+            <button onclick="backToSelection()" class="btn btn-primary">🔄 Kembali ke Menu Try Out</button>
+            <a href="dashboard.html" class="btn btn-ghost">🏠 Dashboard</a>
+          </div>
+        </div>
+
+        <!-- BREAKDOWN STATS -->
+        <div id="resultStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem"></div>
+
+        <!-- PEMBAHASAN SECTION -->
+        <div id="pembahasanSection" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+            <h3 style="font-weight:800;font-size:1.1rem">🔍 Pembahasan Lengkap Step-by-Step</h3>
+            <span id="pembahasanNoticeBadge" class="badge badge-primary">Mode Pembahasan</span>
+          </div>
+          <div id="pembahasanList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCK MODAL FOR RESTRICTED FEATURES -->
+<div class="modal-overlay" id="lockModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        <span style="font-size:1.4rem">🔒</span>
+        <h3 class="modal-title">Fitur Khusus Member Pro & VIP</h3>
+      </div>
+      <button class="modal-close" onclick="closeModal('lockModal')">✕</button>
+    </div>
+    <div style="text-align:center;padding:0.5rem 0 1rem">
+      <div style="width:64px;height:64px;border-radius:50%;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem">💎</div>
+      <h4 style="font-size:1.1rem;font-weight:800;color:var(--gray-900);margin-bottom:0.4rem" id="lockFeatureName">Simulasi CAT Penuh 100 Soal</h4>
+      <p style="font-size:0.86rem;color:var(--gray-600);line-height:1.5;margin-bottom:1.25rem">
+        Akun Gratis <strong>hanya memiliki akses Try Out 30 Soal dan tidak ada kelebihan lain</strong>.
+        Tingkatkan ke paket Pro untuk membuka semua fasilitas belajar:
+      </p>
+      <div style="background:var(--gray-50);border-radius:var(--radius-lg);padding:1rem;text-align:left;font-size:0.83rem;margin-bottom:1.5rem;display:flex;flex-direction:column;gap:0.5rem">
+        <div>✅ <strong>Simulasi CAT BKN Penuh (100 Soal, 100 Menit)</strong></div>
+        <div>✅ <strong>Latihan 20 Bentuk Soal TIU HOTS Lengkap</strong></div>
+        <div>✅ <strong>Latihan Materi TWK & TKP Mandiri</strong></div>
+        <div>✅ <strong>Download Semua E-Book Kisi-Kisi</strong></div>
+        <div>✅ <strong>Program 30 Hari Khatam Soal</strong></div>
+        <div>✅ <strong>Pembahasan Mendalam Step-by-Step</strong></div>
+      </div>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+        <a href="bayar.html" class="btn btn-primary" style="flex:1">💳 Bayar & Upgrade ke Pro (Rp99.000)</a>
+        <button onclick="closeModal('lockModal')" class="btn btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script src="../js/questions.js"></script>
+<script>
+let currentSession = null;
+let timer = null;
+let timeLeft = 0;
+let currentUser = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!auth.requireAuth()) return;
+  currentUser = (await auth.syncFromServer()) || auth.getUser();
+  if (!currentUser) { auth.logout(); return; }
+
+  // Muat bank soal terbaru dari database jika online
+  if (api.isOnline()) {
+    try {
+      const qData = await api.get('/api/questions');
+      if (qData && Array.isArray(qData.questions) && qData.questions.length > 0) {
+        const grouped = { tiu: [], twk: [], tkp: [] };
+        qData.questions.forEach(q => {
+          if (grouped[q.category]) grouped[q.category].push(q);
+        });
+        window.QUESTION_BANK = grouped;
+      }
+    } catch {}
+  }
+  
+  // Render sidebar user info
+  const planLabel = currentUser.plan === 'free' ? 'Paket Gratis' : currentUser.plan === 'pro' ? 'Paket Pro' : 'Paket Premium VIP';
+  document.getElementById('sidebarUser').innerHTML = `
+    <div class="sidebar-user-avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+    <div class="sidebar-user-info"><div class="name">${currentUser.name}</div><div class="role">${planLabel}</div></div>`;
+  document.getElementById('topbarAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('topbarPlanBadge').textContent = currentUser.plan.toUpperCase();
+  document.getElementById('topbarPlanBadge').className = currentUser.plan === 'free' ? 'badge badge-gray' : currentUser.plan === 'pro' ? 'badge badge-primary' : 'badge badge-warning';
+
+  // Show free tier banners and locks
+  if (currentUser.plan === 'free') {
+    document.getElementById('freeUserBanner').style.display = 'block';
+    document.getElementById('categoryLockNotice').style.display = 'block';
+    const btnFullCat = document.getElementById('btnFullCatAction');
+    btnFullCat.innerHTML = '🔒 Upgrade untuk Akses (100 Soal)';
+    btnFullCat.classList.remove('btn-white');
+    btnFullCat.style.background = 'rgba(255,255,255,0.2)';
+    btnFullCat.style.color = 'white';
+    btnFullCat.style.border = '1px solid rgba(255,255,255,0.4)';
+  }
+
+  renderCategoryGrids();
+
+  // Check URL params for direct action
+  const params = new URLSearchParams(location.search);
+  if (params.get('mode') === 'free30') {
+    startFreeTryOut30();
+  } else if (params.get('mode') === 'full') {
+    handleFullCatClick();
+  } else if (params.get('cat') && params.get('id')) {
+    const cat = params.get('cat');
+    const id = params.get('id');
+    const cats = window.TRY_OUT_CATEGORIES;
+    if (cats && cats[cat]) {
+      const sub = cats[cat].subtypes.find(s => s.id === id);
+      if (sub) {
+        if (currentUser.plan === 'free') {
+          openLockModal(sub.label);
+        } else {
+          startTryOut(sub.id, cat, sub.label, sub.soal, sub.waktu);
+        }
+      }
+    }
+  }
+});
+
+function openLockModal(featureName) {
+  document.getElementById('lockFeatureName').textContent = featureName;
+  openModal('lockModal');
+}
+
+function handleFullCatClick() {
+  if (currentUser.plan === 'free') {
+    openLockModal('Simulasi CAT BKN Penuh (100 Soal)');
+    return;
+  }
+  startFullCAT();
+}
+
+function renderCategoryGrids() {
+  const cats = window.TRY_OUT_CATEGORIES;
+  if (!cats) return;
+
+  ['tiu','twk','tkp'].forEach(cat => {
+    const grid = document.getElementById(cat + 'Grid');
+    const data = cats[cat];
+    const isFree = currentUser.plan === 'free';
+
+    grid.innerHTML = data.subtypes.map((sub, i) => {
+      const badgeCls = cat === 'tiu' ? 'primary' : cat === 'twk' ? 'success' : 'warning';
+      return `
+      <div style="background:white;border:1.5px solid var(--gray-100);border-radius:var(--radius-lg);padding:1.25rem;display:flex;flex-direction:column;justify-content:space-between;transition:var(--transition)" 
+           onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-2px)';this.style.boxShadow='var(--shadow-md)'"
+           onmouseout="this.style.borderColor='var(--gray-100)';this.style.transform='';this.style.boxShadow=''">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem">
+            <div>
+              <div style="font-size:0.72rem;font-weight:700;color:var(--gray-400);margin-bottom:0.2rem">BENTUK ${i+1}</div>
+              <div style="font-size:0.9rem;font-weight:700;color:var(--gray-900)">${sub.label}</div>
+            </div>
+            <span class="badge badge-${badgeCls}">${cat.toUpperCase()}</span>
+          </div>
+          <div style="display:flex;gap:1rem;font-size:0.78rem;color:var(--gray-500);margin-bottom:1rem">
+            <span>📝 ${sub.soal} soal</span>
+            <span>⏱ ${sub.waktu} menit</span>
+          </div>
+        </div>
+        <div>
+          ${isFree ? `
+            <button onclick="openLockModal('${sub.label}')" class="btn btn-sm btn-block" style="background:var(--gray-100);color:var(--gray-600)">
+              🔒 Buka dengan Pro
+            </button>
+          ` : `
+            <button onclick="startTryOut('${sub.id}','${cat}','${sub.label}',${sub.soal},${sub.waktu})" 
+                    class="btn btn-sm btn-block" style="background:var(--${cat==='tiu'?'primary-light':cat==='twk'?'':'accent-light'});color:var(--${cat==='tiu'?'primary':cat==='twk'?'success':'accent'})">
+              Mulai Try Out →
+            </button>
+          `}
+        </div>
+      </div>`;
+    }).join('');
+
+    if (cat === 'twk' && !isFree) {
+      grid.querySelectorAll('button').forEach(b => {
+        b.style.background = '#ECFDF5'; b.style.color = 'var(--success)';
+      });
+    }
+  });
+}
+
+// 1. MULAI TRY OUT GRATIS (30 SOAL - BISA DIAKSES OLEH FREE & PRO)
+function startFreeTryOut30() {
+  const questions = window.QuestionService.getFreeTryout30();
+  const minutes = 30;
+  
+  currentSession = {
+    id: Date.now(),
+    type: 'free30',
+    subtypeId: 'free_30',
+    catId: 'free',
+    label: 'Try Out Latihan 30 Soal (TIU, TWK, TKP)',
+    questions: questions,
+    answers: new Array(questions.length).fill(-1),
+    flagged: new Set(),
+    currentQ: 0,
+    startTime: Date.now(),
+    minutes: minutes
+  };
+
+  document.getElementById('selectionView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('pembahasanSection').classList.add('hidden');
+  document.getElementById('tryoutView').classList.remove('hidden');
+  document.getElementById('toCategoryBadge').textContent = '30 SOAL';
+  document.getElementById('toCategoryBadge').className = 'badge badge-success';
+  document.getElementById('toTitle').textContent = 'Try Out Latihan 30 Soal';
+  document.getElementById('toSubTitle').textContent = '10 Soal TIU HOTS + 10 Soal TWK + 10 Soal TKP · Waktu: 30 Menit · Dokumen Resmi BKN';
+
+  timeLeft = minutes * 60;
+  renderQuestion();
+  renderQNav();
+  startTimer();
+}
+
+// 2. MULAI SIMULASI CAT BKN PENUH (100 SOAL - KHUSUS PRO)
+function startFullCAT() {
+  if (currentUser.plan === 'free') {
+    openLockModal('Simulasi CAT BKN Penuh (100 Soal)');
+    return;
+  }
+
+  const questions = window.QuestionService.getFullCatSimulation();
+  const minutes = 100;
+
+  currentSession = {
+    id: Date.now(),
+    type: 'fullCAT',
+    subtypeId: 'cat_full',
+    catId: 'cat_full',
+    label: 'Simulasi CAT BKN Penuh (100 Soal)',
+    questions: questions,
+    answers: new Array(questions.length).fill(-1),
+    flagged: new Set(),
+    currentQ: 0,
+    startTime: Date.now(),
+    minutes: minutes
+  };
+
+  document.getElementById('selectionView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('pembahasanSection').classList.add('hidden');
+  document.getElementById('tryoutView').classList.remove('hidden');
+  document.getElementById('toCategoryBadge').textContent = 'CAT 100 SOAL';
+  document.getElementById('toCategoryBadge').className = 'badge badge-primary';
+  document.getElementById('toTitle').textContent = 'Simulasi CAT BKN Penuh';
+  document.getElementById('toSubTitle').textContent = 'TIU 35 Soal (PG 80) + TWK 30 Soal (PG 65) + TKP 35 Soal (PG 166) · Waktu: 100 Menit';
+
+  timeLeft = minutes * 60;
+  renderQuestion();
+  renderQNav();
+  startTimer();
+}
+
+// 3-B. MULAI PAKET BUNDEL (MINI TIU, MINI TWK, MINI TKP, HOTS, dll)
+function startBundlePackage(packageId) {
+  if (currentUser.plan === 'free') {
+    openLockModal('Paket Try Out Bundel');
+    return;
+  }
+  const bank = window.QUESTION_BANK;
+  if (!bank) return;
+
+  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+
+  const configs = {
+    miniTIU: {
+      label: 'Paket Mini TIU 15 Soal',
+      badge: 'TIU · MINI',
+      badgeCls: 'badge-primary',
+      sub: 'Latihan Intensif 15 Soal TIU HOTS Campuran · Waktu: 20 Menit',
+      questions: shuffle(bank.tiu).slice(0, 15),
+      minutes: 20
+    },
+    miniTWK: {
+      label: 'Paket Mini TWK 15 Soal',
+      badge: 'TWK · MINI',
+      badgeCls: 'badge-success',
+      sub: 'Latihan Intensif 15 Soal TWK Wawasan Kebangsaan · Waktu: 20 Menit',
+      questions: shuffle(bank.twk).slice(0, 15),
+      minutes: 20
+    },
+    miniTKP: {
+      label: 'Paket Mini TKP 15 Soal',
+      badge: 'TKP · MINI',
+      badgeCls: 'badge-warning',
+      sub: 'Latihan Intensif 15 Soal TKP Situasional · Waktu: 20 Menit',
+      questions: shuffle(bank.tkp).slice(0, 15),
+      minutes: 20
+    },
+    hotsTIU: {
+      label: 'HOTS Challenge TIU 20 Soal',
+      badge: 'TIU · HOTS',
+      badgeCls: 'badge-danger',
+      sub: 'Soal TIU Level HOTS (High Order Thinking) · Waktu: 25 Menit',
+      questions: shuffle(bank.tiu).slice(0, 20),
+      minutes: 25
+    },
+    cpnsTerpadu: {
+      label: 'Paket CPNS Terpadu 50 Soal',
+      badge: 'CPNS · 50 SOAL',
+      badgeCls: 'badge-primary',
+      sub: '20 TIU + 15 TWK + 15 TKP · Waktu: 55 Menit',
+      questions: [
+        ...shuffle(bank.tiu).slice(0, 20),
+        ...shuffle(bank.twk).slice(0, 15),
+        ...shuffle(bank.tkp).slice(0, 15)
+      ],
+      minutes: 55
+    },
+    kedinasan: {
+      label: 'Paket Kedinasan Fokus',
+      badge: 'KEDINASAN',
+      badgeCls: 'badge-primary',
+      sub: '25 TIU + 15 TWK · Waktu: 40 Menit',
+      questions: [
+        ...shuffle(bank.tiu).slice(0, 25),
+        ...shuffle(bank.twk).slice(0, 15)
+      ],
+      minutes: 40
+    }
+  };
+
+  const cfg = configs[packageId];
+  if (!cfg || !cfg.questions.length) {
+    showToast('Paket tidak ditemukan atau bank soal kosong.', 'danger');
+    return;
+  }
+
+  currentSession = {
+    id: Date.now(),
+    type: packageId,
+    subtypeId: packageId,
+    catId: 'bundle',
+    label: cfg.label,
+    questions: cfg.questions,
+    answers: new Array(cfg.questions.length).fill(-1),
+    flagged: new Set(),
+    currentQ: 0,
+    startTime: Date.now(),
+    minutes: cfg.minutes
+  };
+
+  document.getElementById('selectionView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('pembahasanSection').classList.add('hidden');
+  document.getElementById('tryoutView').classList.remove('hidden');
+  document.getElementById('toCategoryBadge').textContent = cfg.badge;
+  document.getElementById('toCategoryBadge').className = `badge ${cfg.badgeCls}`;
+  document.getElementById('toTitle').textContent = cfg.label;
+  document.getElementById('toSubTitle').textContent = cfg.sub;
+
+  timeLeft = cfg.minutes * 60;
+  renderQuestion();
+  renderQNav();
+  startTimer();
+}
+
+// 3. MULAI LATIHAN PER BENTUK MATERI
+function startTryOut(subtypeId, catId, label, soalCount, minutes) {
+  if (currentUser.plan === 'free') {
+    openLockModal(label);
+    return;
+  }
+
+  // Generate questions from authentic question bank pool + admin-added questions
+  let questions = [];
+  const adminAdded = storage.get('questions_' + subtypeId, []);
+  const pushQ = (q) => {
+    if (questions.length < soalCount) {
+      questions.push({
+        id: questions.length + 1,
+        text: q.text,
+        category: q.category || catId,
+        subCategory: q.subCategory || subtypeId,
+        options: q.options,
+        correct: q.correct,
+        steps: q.steps && q.steps.length ? q.steps : [q.explanation || 'Pembahasan terperinci sesuai silabus BKN.'],
+        explanation: q.explanation || '',
+        points: q.points || 5,
+        scores: q.scores || null
+      });
+    }
+  };
+
+  if (Array.isArray(adminAdded)) adminAdded.forEach(pushQ);
+
+  if (window.QUESTION_BANK && window.QUESTION_BANK[catId]) {
+    const pool = window.QUESTION_BANK[catId];
+    const matched = pool.filter(q => subtypeId.includes(q.subCategory) || (q.subCategory && subtypeId.includes(q.subCategory.replace('-', '_'))));
+    matched.forEach(pushQ);
+    if (questions.length < soalCount) {
+      const others = pool.filter(q => !matched.includes(q));
+      others.forEach(pushQ);
+    }
+  }
+
+  currentSession = {
+    id: Date.now(),
+    type: 'module',
+    subtypeId,
+    catId,
+    label,
+    questions,
+    answers: new Array(questions.length).fill(-1),
+    flagged: new Set(),
+    currentQ: 0,
+    startTime: Date.now(),
+    minutes
+  };
+
+  document.getElementById('selectionView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('pembahasanSection').classList.add('hidden');
+  document.getElementById('tryoutView').classList.remove('hidden');
+  document.getElementById('toCategoryBadge').textContent = catId.toUpperCase();
+  document.getElementById('toCategoryBadge').className = `badge badge-${catId==='tiu'?'primary':catId==='twk'?'success':'warning'}`;
+  document.getElementById('toTitle').textContent = label;
+  document.getElementById('toSubTitle').textContent = `${questions.length} soal · ${minutes} menit · ${window.TRY_OUT_CATEGORIES[catId].label}`;
+
+  timeLeft = minutes * 60;
+  renderQuestion();
+  renderQNav();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  updateTimerDisplay();
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      showToast('Waktu pengerjaan telah habis! Jawaban Anda otomatis dikumpulkan.', 'info');
+      submitTryOut();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('toTimer');
+  const str = formatTime(timeLeft);
+  el.textContent = '⏱ ' + str;
+  el.style.background = timeLeft <= 60 ? '#DC2626' : timeLeft <= 300 ? '#D97706' : 'var(--danger)';
+}
+
+function renderQuestion() {
+  if (!currentSession) return;
+  const { questions, answers, flagged, currentQ } = currentSession;
+  const q = questions[currentQ];
+  document.getElementById('toProgress').textContent = `${currentQ + 1}/${questions.length}`;
+
+  const catLabel = q.category ? q.category.toUpperCase() : (q.subCategory || 'SOAL');
+
+  // Deteksi apakah pilihan harus berbentuk kolom:
+  // 1. Ditentukan eksplisit di data: q.optionsLayout === 'columns'
+  // 2. Soal berbentuk tabel/kolom (<table atau grid-template-columns)
+  // 3. Opsi berisi format multi-kolom (tanda '|' atau <table atau .opt-col)
+  // 4. Seluruh opsi adalah pilihan pendek / nilai singkat (<= 25 karakter)
+  const hasTableInText = q.text && (q.text.includes('<table') || q.text.includes('grid-template-columns'));
+  const hasColumnData = q.options.some(opt => opt.includes('<table') || opt.includes('|') || opt.includes('opt-col'));
+  const isShortOptions = q.options.every(opt => opt.replace(/<[^>]*>/g, '').trim().length <= 25);
+  const isColumnLayout = q.optionsLayout === 'columns' || hasTableInText || hasColumnData || isShortOptions;
+
+  const formatOptText = (rawOpt) => {
+    if (rawOpt.includes('<table') || rawOpt.includes('opt-col-wrap')) return rawOpt;
+    if (rawOpt.includes('|')) {
+      const parts = rawOpt.split('|').map(p => p.trim());
+      return `
+        <div class="opt-col-wrap">
+          ${parts.map((p, idx) => `
+            <span class="opt-col-cell">${p}</span>
+            ${idx < parts.length - 1 ? '<span class="opt-col-divider">│</span>' : ''}
+          `).join('')}
+        </div>
+      `;
+    }
+    return rawOpt;
+  };
+
+  const opts = q.options.map((opt, i) => `
+    <div class="option-item ${answers[currentQ] === i ? 'selected' : ''}" onclick="selectAnswer(${i})">
+      <span class="option-label">${String.fromCharCode(65 + i)}</span>
+      <div style="font-size:0.92rem;line-height:1.45;flex:1">${formatOptText(opt)}</div>
+    </div>`).join('');
+
+  const isHtmlText = q.text && q.text.includes('<');
+  const isFirstQ = currentQ === 0;
+  const isLastQ = currentQ === questions.length - 1;
+
+  document.getElementById('questionCard').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+      <div class="question-num" style="margin-bottom:0">Soal No. ${currentQ + 1} dari ${questions.length}</div>
+      <div style="display:flex;gap:0.4rem;align-items:center">
+        <span class="badge badge-gray" style="font-size:0.72rem">${catLabel}</span>
+        ${isColumnLayout ? '<span class="badge badge-primary" style="font-size:0.7rem">📊 Format Kolom</span>' : ''}
+        ${flagged.has(currentQ) ? '<span class="badge badge-warning" style="font-size:0.72rem">🚩 Ragu</span>' : ''}
+      </div>
+    </div>
+    <div class="question-text" style="${isHtmlText ? 'line-height:1.6;margin-bottom:1.25rem' : 'white-space:pre-line;line-height:1.6;margin-bottom:1.25rem'}">${q.text}</div>
+    <div class="options-list ${isColumnLayout ? 'options-columns' : ''}">${opts}</div>
+    <div class="question-card-footer">
+      <button type="button" onclick="prevQ()" class="btn btn-secondary btn-sm" ${isFirstQ ? 'disabled style="opacity:0.5;cursor:not-allowed"' : ''}>← Sebelumnya</button>
+      <div style="display:flex;gap:0.5rem;align-items:center">
+        <button type="button" onclick="toggleFlag()" class="btn btn-sm" style="background:var(--accent-light);color:#D97706">
+          ${flagged.has(currentQ) ? '🚩 Ditandai Ragu' : '🚩 Ragu-ragu'}
+        </button>
+        ${isLastQ
+          ? '<button type="button" onclick="confirmSubmitTryOut()" class="btn btn-success btn-sm">✅ Selesai Ujian</button>'
+          : '<button type="button" onclick="nextQ()" class="btn btn-primary btn-sm">Selanjutnya →</button>'
+        }
+      </div>
+    </div>`;
+
+  const btnFlag = document.getElementById('btnFlag');
+  if (btnFlag) {
+    if (flagged.has(currentQ)) {
+      btnFlag.style.background = '#FEF3C7';
+      btnFlag.style.color = '#B45309';
+      btnFlag.innerHTML = '🚩 Ditandai Ragu';
+    } else {
+      btnFlag.style.background = 'var(--accent-light)';
+      btnFlag.style.color = '#D97706';
+      btnFlag.innerHTML = '🚩 Ragu-ragu';
+    }
+  }
+
+  const btnPrevSide = document.getElementById('btnPrevSide');
+  if (btnPrevSide) {
+    btnPrevSide.disabled = isFirstQ;
+    btnPrevSide.style.opacity = isFirstQ ? '0.5' : '1';
+  }
+  const btnNextSide = document.getElementById('btnNextSide');
+  if (btnNextSide) {
+    if (isLastQ) {
+      btnNextSide.innerHTML = '✅ Selesai';
+      btnNextSide.className = 'btn btn-success btn-sm';
+    } else {
+      btnNextSide.innerHTML = 'Selanjutnya →';
+      btnNextSide.className = 'btn btn-primary btn-sm';
+    }
+  }
+}
+
+function selectAnswer(idx) {
+  if (!currentSession) return;
+  currentSession.answers[currentSession.currentQ] = idx;
+  const items = document.querySelectorAll('#questionCard .option-item');
+  items.forEach((el, i) => {
+    if (i === idx) el.classList.add('selected');
+    else el.classList.remove('selected');
+  });
+  renderQNav();
+}
+
+function renderQNav() {
+  if (!currentSession) return;
+  const { questions, answers, flagged, currentQ } = currentSession;
+  document.getElementById('qnavGrid').innerHTML = questions.map((_, i) => `
+    <button type="button" class="qnav-btn ${answers[i] >= 0 ? 'answered' : ''} ${flagged.has(i) ? 'flagged' : ''} ${i === currentQ ? 'current' : ''}" 
+            onclick="goToQ(${i})">${i + 1}</button>`).join('');
+}
+
+function goToQ(i) {
+  if (!currentSession) return;
+  currentSession.currentQ = i;
+  renderQuestion();
+  renderQNav();
+  const card = document.getElementById('questionCard');
+  if (card && window.innerWidth <= 768) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+function prevQ() { if (currentSession && currentSession.currentQ > 0) goToQ(currentSession.currentQ - 1); }
+function nextQ() {
+  if (!currentSession) return;
+  if (currentSession.currentQ < currentSession.questions.length - 1) {
+    goToQ(currentSession.currentQ + 1);
+  } else {
+    confirmSubmitTryOut();
+  }
+}
+function toggleFlag() {
+  const { flagged, currentQ } = currentSession;
+  if (flagged.has(currentQ)) flagged.delete(currentQ); else flagged.add(currentQ);
+  renderQuestion(); renderQNav();
+}
+
+function confirmSubmitTryOut() {
+  if (!currentSession) return;
+  const unanswered = currentSession.answers.filter(a => a === -1).length;
+  let msg = 'Apakah Anda yakin ingin menyelesaikan try out ini?';
+  if (unanswered > 0) {
+    msg = `Masih ada ${unanswered} soal yang belum Anda jawab!\nApakah Anda tetap ingin menyelesaikan sekarang?`;
+  }
+  if (confirm(msg)) {
+    submitTryOut();
+  }
+}
+
+function submitTryOut() {
+  clearInterval(timer);
+  if (!currentSession) return;
+  const { questions, answers, label, catId, id, startTime, type } = currentSession;
+
+  let tiuScore = 0, twkScore = 0, tkpScore = 0;
+  let tiuCorrect = 0, twkCorrect = 0;
+  let tiuCount = 0, twkCount = 0, tkpCount = 0;
+  let totalScore = 0;
+  let maxScore = 0;
+
+  questions.forEach((q, i) => {
+    const userAns = answers[i];
+    const cat = (q.category || catId).toLowerCase();
+
+    if (cat === 'tiu') {
+      tiuCount++;
+      maxScore += (q.points || 5);
+      if (userAns === q.correct) {
+        tiuCorrect++;
+        tiuScore += (q.points || 5);
+        totalScore += (q.points || 5);
+      }
+    } else if (cat === 'twk') {
+      twkCount++;
+      maxScore += (q.points || 5);
+      if (userAns === q.correct) {
+        twkCorrect++;
+        twkScore += (q.points || 5);
+        totalScore += (q.points || 5);
+      }
+    } else if (cat === 'tkp') {
+      tkpCount++;
+      maxScore += 5;
+      if (userAns >= 0 && q.scores && q.scores[userAns] !== undefined) {
+        const pts = q.scores[userAns];
+        tkpScore += pts;
+        totalScore += pts;
+      } else if (userAns === q.correct) {
+        tkpScore += 5;
+        totalScore += 5;
+      }
+    } else {
+      maxScore += (q.points || 5);
+      if (userAns === q.correct) {
+        totalScore += (q.points || 5);
+      }
+    }
+  });
+
+  const timeUsed = Math.round((Date.now() - startTime) / 1000);
+  let passed = false;
+  let pgText = '';
+  let finalScoreDisplay = 0;
+
+  if (type === 'free30') {
+    // Paket 30 Soal: Skala 150 poin diubah ke persentase 0-100
+    finalScoreDisplay = Math.round((totalScore / maxScore) * 100);
+    passed = finalScoreDisplay >= 70; // Passing grade 70%
+    pgText = 'Passing Grade: 70%';
+  } else if (type === 'fullCAT') {
+    // CAT Penuh: Standar BKN (TIU 80, TWK 65, TKP 166)
+    finalScoreDisplay = tiuScore + twkScore + tkpScore;
+    const tiuPass = tiuScore >= 80;
+    const twkPass = twkScore >= 65;
+    const tkpPass = tkpScore >= 166;
+    passed = tiuPass && twkPass && tkpPass;
+    pgText = `Syarat Lulus: TIU≥80 (${tiuPass?'✓':'✗'}), TWK≥65 (${twkPass?'✓':'✗'}), TKP≥166 (${tkpPass?'✓':'✗'})`;
+  } else {
+    // Modul per materi
+    finalScoreDisplay = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+    const catData = window.TRY_OUT_CATEGORIES[catId] || { passing: 70 };
+    passed = finalScoreDisplay >= catData.passing;
+    pgText = `Passing Grade: ${catData.passing}`;
+  }
+
+  // Simpan riwayat nilai ke LocalStorage & Database Server
+  const histEntry = {
+    id,
+    label,
+    category: (type === 'free30' ? 'GRATIS 30 SOAL' : catId.toUpperCase()),
+    score: finalScoreDisplay,
+    tiuScore,
+    twkScore,
+    tkpScore,
+    passed,
+    correct: tiuCorrect + twkCorrect,
+    total: questions.length,
+    date: new Date().toLocaleDateString('id-ID'),
+    timeUsed
+  };
+  const histKey = 'siaplulus_history_' + currentUser.id;
+  const hist = storage.get(histKey, []);
+  hist.unshift(histEntry);
+  storage.set(histKey, hist.slice(0, 50));
+
+  if (api.isOnline() && api.getToken()) {
+    api.post('/api/history', histEntry).catch(() => {});
+  }
+
+  // Tampilkan layar hasil
+  document.getElementById('tryoutView').classList.add('hidden');
+  document.getElementById('resultView').classList.remove('hidden');
+  document.getElementById('resultScore').textContent = finalScoreDisplay;
+  document.getElementById('resultTitle').textContent = label + ' – Selesai!';
+  document.getElementById('resultSubtitle').textContent = `Total Waktu: ${formatTime(timeUsed)} · ${pgText}`;
+  document.getElementById('resultCircle').style.borderColor = passed ? 'var(--success)' : 'var(--danger)';
+  document.getElementById('resultScore').style.color = passed ? 'var(--success)' : 'var(--danger)';
+
+  document.getElementById('resultStatus').innerHTML = passed 
+    ? `<span class="badge badge-success" style="font-size:0.95rem;padding:0.5rem 1.25rem">✅ LULUS PASSING GRADE</span>`
+    : `<span class="badge badge-danger" style="font-size:0.95rem;padding:0.5rem 1.25rem">❌ BELUM LULUS PASSING GRADE</span>`;
+
+  // Render stats cards
+  if (type === 'free30' || type === 'fullCAT') {
+    document.getElementById('resultStats').innerHTML = `
+      <div class="result-part">
+        <div class="result-part-score" style="color:var(--primary)">${tiuScore}</div>
+        <div class="result-part-label">Nilai TIU</div>
+        <div class="result-part-pass ok">${tiuCorrect} benar dari ${tiuCount} soal</div>
+      </div>
+      <div class="result-part">
+        <div class="result-part-score" style="color:var(--success)">${twkScore}</div>
+        <div class="result-part-label">Nilai TWK</div>
+        <div class="result-part-pass ok">${twkCorrect} benar dari ${twkCount} soal</div>
+      </div>
+      <div class="result-part">
+        <div class="result-part-score" style="color:#D97706">${tkpScore}</div>
+        <div class="result-part-label">Nilai TKP</div>
+        <div class="result-part-pass ok">${tkpCount} soal situasi</div>
+      </div>
+    `;
+  } else {
+    document.getElementById('resultStats').innerHTML = `
+      <div class="result-part">
+        <div class="result-part-score text-primary">${finalScoreDisplay}</div>
+        <div class="result-part-label">Skor Anda</div>
+        <div class="result-part-pass ${passed?'ok':'fail'}">${passed?'Lulus':'Belum Lulus'}</div>
+      </div>
+      <div class="result-part">
+        <div class="result-part-score" style="color:var(--success)">${tiuCorrect + twkCorrect}</div>
+        <div class="result-part-label">Jawaban Benar</div>
+        <div class="result-part-pass ok">dari ${questions.length} soal</div>
+      </div>
+      <div class="result-part">
+        <div class="result-part-score" style="color:var(--danger)">${questions.length - (tiuCorrect + twkCorrect)}</div>
+        <div class="result-part-label">Perlu Evaluasi</div>
+        <div class="result-part-pass fail">pelajari pembahasannya</div>
+      </div>
+    `;
+  }
+
+  showToast(passed ? '🎉 Selamat! Anda lulus passing grade!' : '📚 Tetap semangat! Evaluasi jawaban Anda.', passed ? 'success' : 'info');
+
+  // Auto tampilkan pembahasan setelah hasil muncul
+  setTimeout(() => {
+    handleViewPembahasanClick(true);
+    const pembahasanEl = document.getElementById('pembahasanSection');
+    if (pembahasanEl) {
+      setTimeout(() => pembahasanEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+    }
+  }, 900);
+}
+
+// 4. HANDLER LIHAT PEMBAHASAN
+function handleViewPembahasanClick(forceShow = false) {
+  if (!currentSession) return;
+  const sec = document.getElementById('pembahasanSection');
+
+  // JIKA PENGGUNA ADALAH AKUN GRATIS:
+  // "fitur gratis hnya akses try out hanya 30 soal dan tidak ada kelebihan lain"
+  if (currentUser.plan === 'free') {
+    sec.classList.remove('hidden');
+    document.getElementById('pembahasanList').innerHTML = `
+      <div style="background:#FFFBEB;border:2px solid #FCD34D;border-radius:var(--radius-xl);padding:2rem;text-align:center;margin-bottom:1.5rem">
+        <div style="font-size:3rem;margin-bottom:0.75rem">🔒</div>
+        <h3 style="font-size:1.25rem;font-weight:800;color:#92400E;margin-bottom:0.5rem">Pembahasan Lengkap Terkunci</h3>
+        <p style="font-size:0.9rem;color:#78350F;max-width:540px;margin:0 auto 1.5rem;line-height:1.6">
+          Akun Gratis <strong>hanya memiliki akses Try Out 30 Soal dan tidak ada kelebihan lain</strong>.
+          Untuk melihat kunci jawaban, penjelasan step-by-step, rumus cepat, dan trik eliminasi seluruh 30 soal, silakan beralih ke <strong>Paket Pro</strong>.
+        </p>
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+          <a href="bayar.html" class="btn btn-primary btn-lg">💳 Bayar & Upgrade ke Pro (Rp99.000)</a>
+          <button onclick="backToSelection()" class="btn btn-secondary btn-lg">Coba Try Out Lagi</button>
+        </div>
+      </div>
+    `;
+    sec.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  // PENGGUNA PRO / VIP: TAMPILKAN PEMBAHASAN STEP-BY-STEP LENGKAP
+  if (forceShow) sec.classList.remove('hidden');
+  else sec.classList.toggle('hidden');
+  if (!sec.classList.contains('hidden')) {
+    const { questions, answers } = currentSession;
+    document.getElementById('pembahasanList').innerHTML = questions.map((q, i) => {
+      const isTKP = (q.category || '').toLowerCase() === 'tkp';
+      let statusHtml = '';
+      if (isTKP) {
+        const userChoice = answers[i];
+        const pts = userChoice >= 0 && q.scores ? q.scores[userChoice] : 0;
+        statusHtml = `<span class="badge ${pts>=4?'badge-success':pts>=3?'badge-warning':'badge-danger'}">Skor TKP: ${pts}/5</span>`;
+      } else {
+        const isCorrect = answers[i] === q.correct;
+        statusHtml = `<span class="badge ${isCorrect?'badge-success':'badge-danger'}">${isCorrect?'✓ Benar (5 Poin)':'✗ Salah (0 Poin)'}</span>`;
+      }
+
+      const steps = q.steps || [q.explanation || 'Pembahasan standar silabus CAT BKN.'];
+      const formatOpt = (raw) => {
+        if (!raw) return '-';
+        if (raw.includes('|')) {
+          const parts = raw.split('|').map(p => p.trim());
+          return parts.join(' ╎ ');
+        }
+        return raw;
+      };
+      const userChoiceStr = answers[i] >= 0 ? `${String.fromCharCode(65 + answers[i])}. ${formatOpt(q.options[answers[i]])}` : '(Tidak dijawab)';
+      const correctChoiceStr = `${String.fromCharCode(65 + q.correct)}. ${formatOpt(q.options[q.correct])}`;
+
+      return `
+        <div style="background:white;border:1.5px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.4rem;margin-bottom:1.25rem;box-shadow:var(--shadow-sm)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;gap:0.5rem">
+            <div style="font-weight:700;font-size:0.95rem;color:var(--gray-900);flex:1">
+              <div>Soal No. ${i+1}</div>
+              <div style="font-weight:400;margin-top:0.35rem;line-height:1.6">${q.text}</div>
+            </div>
+            ${statusHtml}
+          </div>
+          <div style="font-size:0.84rem;color:var(--gray-700);margin-bottom:0.75rem;background:var(--gray-50);padding:0.75rem;border-radius:var(--radius)">
+            <div>Pilihan Jawaban Anda: <strong>${userChoiceStr}</strong></div>
+            <div style="margin-top:0.25rem">Kunci Jawaban Resmi: <strong style="color:var(--success)">${correctChoiceStr}</strong></div>
+          </div>
+          <div class="pembahasan-box show">
+            <div class="pembahasan-title">📋 Pembahasan Step-by-Step Dokumen Asli BKN</div>
+            <div class="pembahasan-steps">
+              ${steps.map((s,si) => `<div class="pembahasan-step"><div class="step-num">${si+1}</div><div>${s}</div></div>`).join('')}
+            </div>
+            ${q.explanation ? `<div style="margin-top:0.75rem;font-size:0.83rem;color:var(--gray-600);font-style:italic">Catatan: ${q.explanation}</div>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+    sec.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function backToSelection() {
+  currentSession = null;
+  document.getElementById('tryoutView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('selectionView').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

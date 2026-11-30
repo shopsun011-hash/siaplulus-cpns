@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+</head>
+<body style="background:var(--gray-900)">
+<div class="auth-page" style="background:linear-gradient(135deg,#0F172A,#1E293B)">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div style="display:inline-flex;align-items:center;gap:0.5rem">
+        <div class="navbar-logo" style="width:40px;height:40px;font-size:1.3rem">S</div>
+        <div>
+          <div class="navbar-name">Siap<span>Lulus</span></div>
+          <div style="font-size:0.72rem;color:var(--gray-500);font-weight:600;letter-spacing:0.05em">ADMIN PANEL</div>
+        </div>
+      </div>
+    </div>
+    <h1 class="auth-title">Masuk sebagai Admin 🛡️</h1>
+    <p class="auth-subtitle">Akses terbatas untuk pengelola platform.</p>
+    <div id="alertBox"></div>
+    <form id="adminLoginForm">
+      <div class="form-group">
+        <label class="form-label">Email Admin</label>
+        <input type="email" class="form-control" id="email" placeholder="Email admin" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" placeholder="Password" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">🛡️ Masuk sebagai Admin</button>
+    </form>
+    <p style="text-align:center;font-size:0.82rem;color:var(--gray-500);margin-top:1.5rem">
+      <a href="../../index.html" style="color:var(--gray-400)">← Kembali ke Beranda</a>
+    </p>
+  </div>
+</div>
+<script src="../../js/main.js"></script>
+<script>
+function showAlert(msg, type='danger') {
+  document.getElementById('alertBox').innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Memverifikasi...';
+
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const password = document.getElementById('password').value;
+
+  try {
+    let user;
+    if (api.isOnline()) {
+      const data = await api.post('/api/auth/login', { email, password });
+      if (!data.user || data.user.role !== 'admin') {
+        throw new Error('Akses ditolak. Hanya admin yang dapat masuk.');
+      }
+      api.setToken(data.token);
+      user = data.user;
+    } else {
+      const users = getUsers();
+      user = users.find(u => u.email.toLowerCase() === email && u.password === password && u.role === 'admin');
+      if (!user) throw new Error('Akses ditolak. Hanya admin yang dapat masuk.');
+    }
+
+    auth.setUser(user);
+    showToast('Selamat datang, Admin!', 'success');
+    setTimeout(() => window.location.href = 'dashboard.html', 600);
+  } catch (err) {
+    showAlert('❌ ' + err.message);
+    btn.disabled = false; btn.textContent = '🛡️ Masuk sebagai Admin';
+  }
+});
+</script>
+</body>
+</html>

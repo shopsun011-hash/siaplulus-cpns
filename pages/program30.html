@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Program 30 Hari – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="navbar-logo">S</div><span class="navbar-name">Siap<span>Lulus</span></span></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+        <a href="tryout.html" class="sidebar-link"><span class="icon">📝</span> Try Out</a>
+        <a href="ebook.html" class="sidebar-link"><span class="icon">📚</span> Download E-Book</a>
+        <a href="pembahasan.html" class="sidebar-link"><span class="icon">🔍</span> Pembahasan Soal</a>
+        <a href="program30.html" class="sidebar-link active"><span class="icon">📅</span> Program 30 Hari</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Profil Saya</a>
+        <a href="statistik.html" class="sidebar-link"><span class="icon">📊</span> Statistik Nilai</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user" id="sidebarUser"></div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">📅 Program 30 Hari Khatam Soal</span>
+      </div>
+      <div class="topbar-actions">
+        <div id="topbarAvatar" class="sidebar-user-avatar" style="cursor:pointer">?</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- PLAN BANNER -->
+      <div id="planBanner" style="display:none;margin-bottom:1.5rem"></div>
+
+      <!-- HEADER CARD -->
+      <div style="background:linear-gradient(135deg,var(--primary),#1D4ED8);border-radius:var(--radius-xl);padding:2rem;color:white;margin-bottom:1.75rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
+          <div>
+            <div style="font-size:0.8rem;font-weight:700;opacity:0.75;margin-bottom:0.3rem;text-transform:uppercase;letter-spacing:0.06em">📅 Program Belajar Terstruktur</div>
+            <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:0.5rem">30 Hari Khatam Soal CPNS</h1>
+            <p style="font-size:0.88rem;opacity:0.85;max-width:500px">Setiap hari kamu akan belajar 3–5 bentuk soal berbeda. Di akhir 30 hari, semua materi TIU (20 jenis), TWK, dan TKP sudah kamu kerjakan!</p>
+          </div>
+          <div style="text-align:center;background:rgba(255,255,255,0.15);border-radius:var(--radius-lg);padding:1.25rem 2rem">
+            <div style="font-size:2.5rem;font-weight:800" id="heroDay">0</div>
+            <div style="font-size:0.8rem;opacity:0.8">Hari Selesai</div>
+            <div style="font-size:0.75rem;opacity:0.6">dari 30 Hari</div>
+          </div>
+        </div>
+        <!-- Progress bar -->
+        <div style="margin-top:1.5rem">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;opacity:0.8;margin-bottom:0.4rem">
+            <span>Progress Keseluruhan</span>
+            <span id="progPct">0%</span>
+          </div>
+          <div style="height:10px;background:rgba(255,255,255,0.2);border-radius:var(--radius-full);overflow:hidden">
+            <div id="progBar" style="height:100%;background:white;border-radius:var(--radius-full);width:0%;transition:width 1s ease"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEGEND -->
+      <div style="display:flex;gap:1.5rem;margin-bottom:1.25rem;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--gray-600)">
+          <div style="width:14px;height:14px;border-radius:3px;background:var(--success)"></div> Selesai
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--gray-600)">
+          <div style="width:14px;height:14px;border-radius:3px;background:var(--primary)"></div> Hari Ini
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--gray-600)">
+          <div style="width:14px;height:14px;border-radius:3px;background:var(--gray-100);border:1px solid var(--gray-300)"></div> Belum
+        </div>
+        <button onclick="resetProgram()" class="btn btn-sm btn-ghost" style="margin-left:auto;font-size:0.78rem;color:var(--danger)">🔄 Reset Progress</button>
+      </div>
+
+      <!-- PROGRAM GRID -->
+      <div id="programGrid" style="display:flex;flex-direction:column;gap:1.25rem"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+const PROGRAM_PLAN = [
+  // TIU - 20 bentuk soal, dibagi ~4 hari (5 bentuk/hari x4)
+  { title:'🔢 TIU: Deret & Suku ke-n', desc:'Pola angka dan huruf, barisan aritmetika & geometri', topics:['Deret Angka & Huruf (10 soal)','Suku ke-n (10 soal)','Analogi Angka Kotak (5 soal)'], cat:'tiu', ids:['tiu_deret','tiu_suku','tiu_analogi_kotak'] },
+  { title:'🧮 TIU: Analogi & Hitung Cepat', desc:'Analogi angka, hitung cepat kuadrat & akar', topics:['Analogi Angka (10 soal)','Hitung Cepat (10 soal)','Hitungan Numerik (5 soal)'], cat:'tiu', ids:['tiu_analogi_angka','tiu_hitung_cepat','tiu_numerik'] },
+  { title:'📊 TIU: Pecahan & Soal Cerita', desc:'Pecahan, desimal, perbandingan, dan soal cerita', topics:['Pecahan & Desimal (10 soal)','Soal Cerita Matematika (10 soal)','Hubungan X & Y (5 soal)'], cat:'tiu', ids:['tiu_pecahan','tiu_cerita','tiu_xy'] },
+  { title:'📐 TIU: Geometri & Statistik', desc:'Bangun ruang/datar, peluang, perbandingan, optimasi', topics:['Bangun Ruang & Datar (10 soal)','Peluang & Statistik (10 soal)','Perbandingan (5 soal)'], cat:'tiu', ids:['tiu_bangun','tiu_peluang','tiu_perbandingan'] },
+  { title:'🧠 TIU: Penalaran Logis', desc:'Argumen, silogisme, kecukupan data, analisis pernyataan', topics:['Argumen (10 soal)','Silogisme (10 soal)','Kecukupan Data (5 soal)'], cat:'tiu', ids:['tiu_argumen','tiu_silogisme','tiu_kecukupan'] },
+  { title:'🔍 TIU: Penalaran Lanjutan', desc:'Analisis pernyataan, penalaran analitis, optimasi', topics:['Analisis Pernyataan (10 soal)','Penalaran Analitis (10 soal)','Optimasi Biaya (5 soal)'], cat:'tiu', ids:['tiu_analisis','tiu_penalaran','tiu_optimasi'] },
+  { title:'📝 TIU: Verbal & Figural', desc:'Analogi verbal dan soal figural/gambar', topics:['Analogi Verbal (10 soal)','Figural (10 soal)'], cat:'tiu', ids:['tiu_analogi_verbal','tiu_figural'] },
+  { title:'🔄 Review TIU Lengkap', desc:'Ulang semua 20 bentuk soal TIU secara acak', topics:['Mix semua bentuk TIU (20 soal)','Simulasi TIU 35 menit'], cat:'tiu', ids:['tiu_deret'] },
+  // TWK - 8 materi
+  { title:'🏛️ TWK: Nasionalisme & Integritas', desc:'Cinta tanah air, bela negara, dan integritas', topics:['Nasionalisme (15 soal)','Integritas (10 soal)'], cat:'twk', ids:['twk_nasionalisme','twk_integritas'] },
+  { title:'🛡️ TWK: Bela Negara & Pilar Kebangsaan', desc:'Wawasan nusantara dan pilar kebangsaan', topics:['Bela Negara (10 soal)','Pilar Kebangsaan (15 soal)'], cat:'twk', ids:['twk_bela_negara','twk_pilar'] },
+  { title:'🦅 TWK: Pancasila & UUD 1945', desc:'Dasar negara dan konstitusi Indonesia', topics:['Pancasila (15 soal)','UUD 1945 (15 soal)'], cat:'twk', ids:['twk_pancasila','twk_uud'] },
+  { title:'📖 TWK: Bahasa & Sejarah', desc:'Bahasa Indonesia resmi dan sejarah bangsa', topics:['Bahasa Indonesia (10 soal)','Sejarah Indonesia (10 soal)'], cat:'twk', ids:['twk_bahasa','twk_sejarah'] },
+  // TKP - 6 materi
+  { title:'🤝 TKP: Pelayanan Publik & Sosial', desc:'Orientasi pelayanan dan kepekaan sosial', topics:['Pelayanan Publik (15 soal)','Sosial Budaya (10 soal)'], cat:'tkp', ids:['tkp_pelayanan','tkp_sosial'] },
+  { title:'💻 TKP: Teknologi & Profesionalisme', desc:'Adaptasi TI dan profesionalisme kerja', topics:['Teknologi Informasi (10 soal)','Profesionalisme (15 soal)'], cat:'tkp', ids:['tkp_teknologi','tkp_profesional'] },
+  { title:'🛡️ TKP: Anti-Radikalisme & Jejaring', desc:'Anti-radikalisme dan membangun jejaring kerja', topics:['Anti-Radikalisme (10 soal)','Jejaring Kerja (10 soal)'], cat:'tkp', ids:['tkp_anti_radikalisme','tkp_jejaring'] },
+  // Review & Simulasi
+  { title:'🔄 Review TWK Lengkap', desc:'Ulang semua materi TWK secara acak', topics:['Mix TWK (25 soal)'], cat:'twk', ids:['twk_nasionalisme'] },
+  { title:'🔄 Review TKP Lengkap', desc:'Ulang semua materi TKP secara acak', topics:['Mix TKP (25 soal)'], cat:'tkp', ids:['tkp_pelayanan'] },
+  { title:'🚀 Simulasi CAT Penuh #1', desc:'Simulasi 100 soal lengkap seperti ujian asli', topics:['TIU 35 soal (35 mnt)','TWK 30 soal (25 mnt)','TKP 35 soal (40 mnt)'], cat:'tiu', ids:['tiu_deret'] },
+  { title:'📊 Analisis Nilai & Evaluasi', desc:'Review nilai semua sesi, perbaiki kelemahan', topics:['Analisis statistik nilai','Fokus materi nilai terendah','Menyusun target perbaikan'], cat:'tiu', ids:['tiu_deret'] },
+  { title:'🔢 TIU: Latihan Deret Lanjut', desc:'Soal deret dan suku ke-n tingkat sulit', topics:['Deret Angka Level Sulit (10 soal)','Suku ke-n Level Sulit (10 soal)'], cat:'tiu', ids:['tiu_deret','tiu_suku'] },
+  { title:'🧮 TIU: Latihan Hitung Lanjut', desc:'Hitung cepat dan soal cerita level sulit', topics:['Hitung Cepat Level Sulit (10 soal)','Soal Cerita Level Sulit (10 soal)'], cat:'tiu', ids:['tiu_hitung_cepat','tiu_cerita'] },
+  { title:'🧠 TIU: Latihan Penalaran Lanjut', desc:'Silogisme dan penalaran analitis level sulit', topics:['Silogisme Level Sulit (10 soal)','Penalaran Analitis Level Sulit (10 soal)'], cat:'tiu', ids:['tiu_silogisme','tiu_penalaran'] },
+  { title:'🏛️ TWK: Latihan Mendalam', desc:'Pancasila & UUD 1945 soal pilihan level sulit', topics:['Pancasila Level Sulit (15 soal)','UUD 1945 Level Sulit (15 soal)'], cat:'twk', ids:['twk_pancasila','twk_uud'] },
+  { title:'🤝 TKP: Latihan Situasional', desc:'Soal TKP situasional tingkat sulit', topics:['Pelayanan Publik Level Sulit (15 soal)','Profesionalisme Level Sulit (15 soal)'], cat:'tkp', ids:['tkp_pelayanan','tkp_profesional'] },
+  { title:'🚀 Simulasi CAT Penuh #2', desc:'Simulasi CAT kedua untuk mengukur kemajuan', topics:['TIU 35 soal','TWK 30 soal','TKP 35 soal'], cat:'tiu', ids:['tiu_deret'] },
+  { title:'📊 Evaluasi Tengah Program', desc:'Bandingkan hasil simulasi 1 dan 2', topics:['Review grafik nilai','Identifikasi kelemahan utama','Target materi yang harus diperkuat'], cat:'tiu', ids:['tiu_deret'] },
+  { title:'🎯 Latihan Soal Paling Sulit', desc:'Fokus soal-soal yang sering salah', topics:['Mix soal sulit TIU (15 soal)','Mix soal sulit TWK (10 soal)','Mix soal sulit TKP (10 soal)'], cat:'tiu', ids:['tiu_deret'] },
+  { title:'🔄 Review Total Semua Materi', desc:'Khatam semua materi dalam satu sesi panjang', topics:['TIU semua bentuk (20 soal)','TWK semua materi (15 soal)','TKP semua materi (10 soal)'], cat:'tiu', ids:['tiu_deret'] },
+  { title:'🚀 Simulasi CAT Final #3', desc:'Simulasi CAT final sebelum ujian sesungguhnya', topics:['TIU 35 soal (35 mnt)','TWK 30 soal (25 mnt)','TKP 35 soal (40 mnt)'], cat:'tiu', ids:['tiu_deret'] },
+  { title:'🎉 Hari Terakhir – Mantapkan Mental!', desc:'Latihan ringan dan persiapan mental hari-H', topics:['Review soal favorit (10 soal)','Teknik manajemen waktu ujian','Doa dan persiapan hari-H 🙏'], cat:'tiu', ids:['tiu_deret'] },
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!auth.requireAuth()) return;
+  const user = auth.getUser();
+  const planLabel = user.plan === 'free' ? 'Paket Gratis' : user.plan === 'pro' ? 'Paket Pro' : 'Paket Premium VIP';
+  document.getElementById('sidebarUser').innerHTML = `<div class="sidebar-user-avatar">${user.name.charAt(0).toUpperCase()}</div><div class="sidebar-user-info"><div class="name">${user.name}</div><div class="role">${planLabel}</div></div>`;
+  document.getElementById('topbarAvatar').textContent = user.name.charAt(0).toUpperCase();
+
+  if (user.plan === 'free') {
+    const banner = document.getElementById('planBanner');
+    banner.style.display = 'block';
+    banner.innerHTML = `
+      <div class="alert alert-info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;border-left:4px solid var(--primary)">
+        <div>
+          <div style="font-weight:700">🔒 Program 30 Hari Terkunci untuk Akun Gratis</div>
+          <div style="font-size:0.82rem;color:var(--gray-600);margin-top:0.2rem">Fitur akun gratis hanya mencakup <strong>Try Out 30 Soal</strong> dan tidak ada kelebihan lain. Upgrade ke Paket Pro untuk membuka kurikulum khatam 30 hari.</div>
+        </div>
+        <a href="bayar.html" class="btn btn-primary btn-sm">💳 Upgrade ke Pro</a>
+      </div>`;
+  }
+
+  renderProgram(user);
+});
+
+function renderProgram(user) {
+  const prog = storage.get('siaplulus_prog30_' + user.id, { done: [] });
+  const doneDays = new Set(prog.done);
+  const currentDay = doneDays.size;
+  const isFree = user.plan === 'free';
+
+  document.getElementById('heroDay').textContent = currentDay;
+  const pct = Math.round(currentDay / 30 * 100);
+  document.getElementById('progPct').textContent = pct + '%';
+  setTimeout(() => { document.getElementById('progBar').style.width = pct + '%'; }, 100);
+
+  // Group into weeks
+  const weeks = [];
+  for (let w = 0; w < 4; w++) {
+    weeks.push(PROGRAM_PLAN.slice(w * 7, w * 7 + 7));
+  }
+  weeks.push(PROGRAM_PLAN.slice(28)); // days 29-30
+
+  const grid = document.getElementById('programGrid');
+  grid.innerHTML = '';
+
+  PROGRAM_PLAN.forEach((day, idx) => {
+    const dayNum = idx + 1;
+    const isDone = doneDays.has(idx);
+    const isActive = idx === currentDay;
+    const isPending = idx > currentDay;
+
+    // Week separator
+    if (idx % 7 === 0) {
+      const weekNum = Math.floor(idx / 7) + 1;
+      const weekTitle = weekNum === 1 ? '📐 Minggu 1 – TIU Bagian 1' :
+                        weekNum === 2 ? '📐 Minggu 2 – TIU Bagian 2 & TWK' :
+                        weekNum === 3 ? '🤝 Minggu 3 – TKP & Review' :
+                        weekNum === 4 ? '🚀 Minggu 4 – Simulasi & Evaluasi' : '🎯 Pekan Terakhir';
+      grid.innerHTML += `
+        <div style="margin-top:${idx > 0 ? '0.5rem' : '0'}">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem">
+            <div style="font-size:0.95rem;font-weight:800;color:var(--gray-800)">${weekTitle}</div>
+            <div style="flex:1;height:1px;background:var(--gray-200)"></div>
+            <div style="font-size:0.78rem;color:var(--gray-500)">Hari ${idx + 1}–${Math.min(idx + 7, 30)}</div>
+          </div>
+        </div>`;
+    }
+
+    grid.innerHTML += `
+      <div class="day-item ${isDone ? 'done' : isActive ? 'active' : ''}" onclick="handleDayClick(${idx})">
+        <div class="day-num ${isDone ? 'done-num' : isActive ? 'active-num' : 'pending-num'}">
+          ${isDone ? '✓' : dayNum}
+        </div>
+        <div class="day-info" style="flex:1">
+          <div class="day-title">${day.title}</div>
+          <div class="day-sub">${day.topics.join(' · ')}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          ${isFree ? '<span class="badge badge-gray" style="font-size:0.75rem">🔒 Pro Only</span>' : (isDone ? '<span class="badge badge-success">Selesai</span>' : isActive ? '<span class="badge badge-primary">Hari Ini</span>' : '<span class="badge badge-gray">Belum</span>')}
+          ${!isFree && isActive ? '<button class="btn btn-primary btn-sm">Mulai →</button>' : ''}
+          ${isFree ? '<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openLockModal()">Buka</button>' : ''}
+        </div>
+      </div>`;
+  });
+}
+
+function handleDayClick(idx) {
+  const user = auth.getUser();
+  if (user.plan === 'free') {
+    openLockModal();
+    return;
+  }
+
+  const prog = storage.get('siaplulus_prog30_' + user.id, { done: [] });
+  const doneDays = new Set(prog.done);
+  const currentDay = doneDays.size;
+
+  if (idx > currentDay) {
+    showToast('Selesaikan hari ' + (idx) + ' terlebih dahulu!', 'warning');
+    return;
+  }
+  if (doneDays.has(idx)) {
+    showToast('Hari ini sudah selesai! Kamu bisa review di halaman pembahasan.', 'info');
+    return;
+  }
+
+  // Mark as done and go to tryout
+  const day = PROGRAM_PLAN[idx];
+  if (confirm(`Mulai latihan Hari ${idx + 1}?\n\n${day.title}\n${day.topics.join('\n')}`)) {
+    doneDays.add(idx);
+    storage.set('siaplulus_prog30_' + user.id, { done: [...doneDays] });
+    showToast('Hari ' + (idx + 1) + ' dimulai! Semangat! 💪', 'success');
+    setTimeout(() => window.location.href = 'tryout.html?cat=' + day.cat + '&id=' + day.ids[0], 500);
+  }
+}
+
+function openLockModal() {
+  openModal('lockModal');
+}
+
+function resetProgram() {
+  const user = auth.getUser();
+  if (user.plan === 'free') {
+    openLockModal();
+    return;
+  }
+  if (!confirm('Reset semua progress program 30 hari? Data ini tidak bisa dikembalikan.')) return;
+  storage.remove('siaplulus_prog30_' + user.id);
+  showToast('Progress direset. Mulai dari awal!', 'info');
+  setTimeout(() => location.reload(), 700);
+}
+</script>
+
+<!-- LOCK MODAL -->
+<div class="modal-overlay" id="lockModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        <span style="font-size:1.4rem">🔒</span>
+        <h3 class="modal-title">Program 30 Hari Terkunci</h3>
+      </div>
+      <button class="modal-close" onclick="closeModal('lockModal')">✕</button>
+    </div>
+    <div style="text-align:center;padding:0.5rem 0 1rem">
+      <div style="width:64px;height:64px;border-radius:50%;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem">📅</div>
+      <h4 style="font-size:1.1rem;font-weight:800;color:var(--gray-900);margin-bottom:0.4rem">Khusus Pengguna Pro & VIP</h4>
+      <p style="font-size:0.86rem;color:var(--gray-600);line-height:1.5;margin-bottom:1.25rem">
+        Akun Gratis <strong>hanya memiliki akses Try Out 30 Soal dan tidak ada kelebihan lain</strong>.<br>
+        Tingkatkan ke paket Pro untuk mengakses kurikulum 30 Hari Khatam Soal secara lengkap step-by-step.
+      </p>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+        <a href="bayar.html" class="btn btn-primary" style="flex:1">💳 Bayar & Upgrade ke Pro (Rp99.000)</a>
+        <button onclick="closeModal('lockModal')" class="btn btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

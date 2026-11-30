@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelola Pengguna – Admin SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <style>
+    .admin-sidebar .sidebar-link.active,.admin-sidebar .sidebar-link:hover{background:rgba(255,255,255,0.1);color:white}
+    .admin-sidebar .sidebar-link{color:rgba(255,255,255,0.7)}.admin-sidebar .sidebar-section-title{color:rgba(255,255,255,0.4)}
+    .admin-sidebar{background:var(--gray-900);border-color:rgba(255,255,255,0.1)}.admin-sidebar .sidebar-logo,.admin-sidebar .sidebar-footer{border-color:rgba(255,255,255,0.1)}
+    .admin-sidebar .sidebar-user-info .name{color:rgba(255,255,255,0.9)}.admin-sidebar .sidebar-user-info .role{color:rgba(255,255,255,0.5)}
+    .admin-sidebar .navbar-name{color:white}
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar admin-sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="navbar-logo">S</div><div><span class="navbar-name">Siap<span>Lulus</span></span><div style="font-size:0.65rem;color:rgba(255,255,255,0.4);font-weight:700;letter-spacing:0.08em">ADMIN</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section"><div class="sidebar-section-title">Dashboard</div><a href="dashboard.html" class="sidebar-link"><span class="icon">📊</span> Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-title">Manajemen</div>
+        <a href="users.html" class="sidebar-link active"><span class="icon">👥</span> Kelola Pengguna</a>
+        <a href="soal.html" class="sidebar-link"><span class="icon">📝</span> Kelola Soal</a>
+        <a href="ebook-admin.html" class="sidebar-link"><span class="icon">📚</span> Kelola E-Book</a>
+      </div>
+      <div class="sidebar-section"><div class="sidebar-section-title">Laporan</div><a href="laporan.html" class="sidebar-link"><span class="icon">📈</span> Laporan</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-title">Akun</div><a href="../../index.html" class="sidebar-link"><span class="icon">🌐</span> Lihat Website</a><a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a></div>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user" id="sidebarUser"></div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">👥 Kelola Pengguna</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="openModal('addUserModal')">➕ Tambah Pengguna</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- FILTER -->
+      <div style="display:flex;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px;position:relative">
+          <span style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);color:var(--gray-400)">🔍</span>
+          <input type="text" id="searchInput" class="form-control" style="padding-left:2.2rem" placeholder="Cari nama atau email..." oninput="filterUsers()" />
+        </div>
+        <select id="planFilter" class="form-control" style="width:auto" onchange="filterUsers()">
+          <option value="">Semua Paket</option>
+          <option value="free">Gratis</option>
+          <option value="pro">Pro</option>
+          <option value="premium">Premium</option>
+        </select>
+        <select id="statusFilter" class="form-control" style="width:auto" onchange="filterUsers()">
+          <option value="">Semua Status</option>
+          <option value="1">Aktif</option>
+          <option value="0">Nonaktif</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <div class="table-header">
+          <span class="table-title" id="tableTitle">Semua Pengguna</span>
+          <button onclick="exportCSV()" class="btn btn-secondary btn-sm">⬇️ Export CSV</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Nama</th><th>Email</th><th>HP</th><th>Paket</th><th>Masa Aktif</th><th>Status</th><th>Bergabung</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+        <div id="paginationBar" style="display:flex;justify-content:space-between;align-items:center;padding:0.9rem 1.25rem;border-top:1px solid var(--gray-100);font-size:0.83rem;color:var(--gray-500);flex-wrap:wrap;gap:0.5rem">
+          <span id="pageInfo">Halaman 1</span>
+          <div style="display:flex;gap:0.4rem">
+            <button type="button" id="btnPrevPage" onclick="changePage(-1)" class="btn btn-secondary btn-sm">← Prev</button>
+            <button type="button" id="btnNextPage" onclick="changePage(1)" class="btn btn-secondary btn-sm">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">➕ Tambah Pengguna Baru</h3>
+      <button class="modal-close" onclick="closeModal('addUserModal')">✕</button>
+    </div>
+    <form id="addUserForm">
+      <div class="form-group"><label class="form-label">Nama Lengkap *</label><input class="form-control" id="newName" placeholder="Nama lengkap" required /></div>
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-control" id="newEmail" placeholder="email@contoh.com" required /></div>
+      <div class="form-group"><label class="form-label">No. HP</label><input class="form-control" id="newPhone" placeholder="08xx-xxxx-xxxx" /></div>
+      <div class="form-group"><label class="form-label">Password *</label><input type="password" class="form-control" id="newPwd" placeholder="Min. 6 karakter" required minlength="6" /></div>
+      <div class="form-group">
+        <label class="form-label">Paket Langganan</label>
+        <select class="form-control" id="newPlan">
+          <option value="free">Gratis</option>
+          <option value="pro">Pro</option>
+          <option value="premium">Premium</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Masa Aktif</label>
+        <div style="display:flex;gap:0.5rem;margin-bottom:0.4rem">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setExpiryPreset(30)">+1 Bulan</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setExpiryPreset(180)">+6 Bulan</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setExpiryPreset(365)">+1 Tahun</button>
+        </div>
+        <input type="date" class="form-control" id="newExpiry" />
+      </div>
+      <div id="addAlertBox" style="margin-bottom:0.75rem"></div>
+      <div style="display:flex;gap:0.75rem">
+        <button type="submit" class="btn btn-primary" style="flex:1">Tambah & Buat Akses Akun</button>
+        <button type="button" onclick="closeModal('addUserModal')" class="btn btn-ghost">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT USER MODAL -->
+<div class="modal-overlay" id="editUserModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">✏️ Edit Pengguna</h3>
+      <button class="modal-close" onclick="closeModal('editUserModal')">✕</button>
+    </div>
+    <form id="editUserForm">
+      <input type="hidden" id="editId" />
+      <div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-control" id="editName" /></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="editEmail" /></div>
+      <div class="form-group"><label class="form-label">No. HP</label><input class="form-control" id="editPhone" /></div>
+      <div class="form-group">
+        <label class="form-label">Paket</label>
+        <select class="form-control" id="editPlan">
+          <option value="free">Gratis</option>
+          <option value="pro">Pro</option>
+          <option value="premium">Premium</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Masa Aktif</label>
+        <input type="date" class="form-control" id="editExpiry" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-control" id="editActive">
+          <option value="1">Aktif</option>
+          <option value="0">Nonaktif</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:0.75rem">
+        <button type="submit" class="btn btn-primary" style="flex:1">Simpan Perubahan</button>
+        <button type="button" onclick="closeModal('editUserModal')" class="btn btn-ghost">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL INFORMASI & KIRIM AKSES PELANGGAN -->
+<div class="modal-overlay" id="accessModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h3 class="modal-title" id="accessModalTitle">📲 Informasi Akun Pelanggan</h3>
+      <button class="modal-close" onclick="closeModal('accessModal')">✕</button>
+    </div>
+    <div style="padding:0.5rem 0">
+      <p style="font-size:0.85rem;color:var(--gray-600);margin-bottom:1rem">
+        Akun pelanggan berhasil dibuat/dikonfigurasi. Salin format pesan resmi berikut untuk dikirimkan melalui WhatsApp / Email pelanggan:
+      </p>
+      <div class="form-group">
+        <textarea id="accessTextarea" class="form-textarea" rows="8" style="font-family:monospace;font-size:0.83rem;background:var(--gray-50)" readonly></textarea>
+      </div>
+      <div style="display:flex;gap:0.75rem;margin-top:1rem">
+        <button type="button" onclick="copyAccessText()" class="btn btn-primary" style="flex:1">📋 Salin Pesan Akun</button>
+        <button type="button" id="btnSendWA" onclick="sendViaWA()" class="btn btn-success" style="flex:1">💬 Kirim ke WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../../js/main.js"></script>
+<script>
+let allUsers = [];
+let currentPage = 1;
+let totalPages = 1;
+let filterTimer = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!auth.requireAdmin()) return;
+  const admin = (await auth.syncFromServer()) || auth.getUser();
+  document.getElementById('sidebarUser').innerHTML = `<div class="sidebar-user-avatar">${admin.name.charAt(0)}</div><div class="sidebar-user-info"><div class="name">${admin.name}</div><div class="role">Administrator</div></div>`;
+  await loadUsersFromServer(1);
+});
+
+async function loadUsersFromServer(page = 1) {
+  currentPage = page;
+  const q = document.getElementById('searchInput').value.trim();
+  const plan = document.getElementById('planFilter').value;
+  const status = document.getElementById('statusFilter').value;
+
+  if (api.isOnline() && api.getToken()) {
+    try {
+      const qs = new URLSearchParams({ page: String(page), limit: '25', q, plan, status });
+      const data = await api.get(`/api/admin/users?${qs.toString()}`);
+      allUsers = data.users || [];
+      totalPages = data.totalPages || 1;
+      document.getElementById('tableTitle').textContent = `${formatNum(data.total || 0)} Pengguna`;
+      document.getElementById('pageInfo').textContent = `Halaman ${currentPage} dari ${totalPages}`;
+      document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+      document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+      renderUsers(allUsers);
+      return;
+    } catch (e) {
+      showToast('Gagal memuat dari server: ' + e.message, 'error');
+    }
+  }
+
+  // Fallback offline
+  const local = getUsers().filter(u => {
+    const ql = q.toLowerCase();
+    return (!ql || u.name.toLowerCase().includes(ql) || u.email.toLowerCase().includes(ql))
+      && (!plan || u.plan === plan)
+      && (status === '' || String(u.active ? 1 : 0) === status);
+  });
+  allUsers = local;
+  document.getElementById('tableTitle').textContent = `${local.length} Pengguna Ditemukan`;
+  renderUsers(allUsers);
+}
+
+function changePage(delta) {
+  const next = currentPage + delta;
+  if (next >= 1 && next <= totalPages) loadUsersFromServer(next);
+}
+
+function filterUsers() {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => loadUsersFromServer(1), 220);
+}
+
+function renderUsers(users) {
+  const planBadge = { free: 'badge-gray', pro: 'badge-primary', premium: 'badge-warning', admin: 'badge-danger' };
+  document.getElementById('usersBody').innerHTML = users.map(u => `
+    <tr>
+      <td><strong>${u.name}</strong>${u.role === 'admin' ? ' <span class="badge badge-danger" style="font-size:0.65rem">Admin</span>' : ''}</td>
+      <td style="color:var(--gray-500);font-size:0.83rem">${u.email}</td>
+      <td style="color:var(--gray-500);font-size:0.83rem">${u.phone || '-'}</td>
+      <td><span class="badge ${planBadge[u.plan] || 'badge-gray'}">${u.plan}</span></td>
+      <td style="font-size:0.82rem;color:var(--gray-500)">${u.expiry || '<span style="color:var(--success)">Selamanya</span>'}</td>
+      <td><span class="badge ${u.active ? 'badge-success' : 'badge-danger'}">${u.active ? '✓ Aktif' : '✕ Nonaktif'}</span></td>
+      <td style="font-size:0.82rem;color:var(--gray-500)">${u.joinDate || '-'}</td>
+      <td>
+        <div class="action-btns" style="display:flex;gap:0.3rem;align-items:center;flex-wrap:wrap">
+          ${u.role !== 'admin' && u.plan === 'free' ? `
+            <button onclick="accProUser(${u.id})" class="btn btn-sm" style="background:#10B981;color:white;font-weight:800;padding:0.25rem 0.55rem;font-size:0.75rem" title="ACC Pembayaran & Aktifkan Paket Pro">⚡ ACC Pro</button>
+          ` : ''}
+          <button onclick="viewAccessModal(${u.id})" class="btn btn-secondary btn-sm" title="Kirim Akses ke Siswa">📲 Akses</button>
+          <button onclick="editUser(${u.id})" class="btn btn-secondary btn-sm">✏️</button>
+          ${u.role !== 'admin' ? `
+            <button onclick="toggleActive(${u.id})" class="btn btn-sm ${u.active ? 'btn-danger' : 'btn-success'}">${u.active ? '🔒' : '🔓'}</button>
+            <button onclick="deleteUser(${u.id})" class="btn btn-danger btn-sm">🗑️</button>
+          ` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function setExpiryPreset(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  document.getElementById('newExpiry').value = d.toISOString().split('T')[0];
+  showToast(`Masa aktif diset +${days} hari`, 'info');
+}
+
+let activeAccessUser = null;
+
+async function accProUser(id) {
+  const u = allUsers.find(x => x.id === id);
+  if (!u) return;
+  if (!confirm(`Konfirmasi ACC Pembayaran untuk:\n\nNama: ${u.name}\nEmail: ${u.email}\n\nPaket akan diaktifkan menjadi PRO (Masa aktif 1 Tahun)?`)) return;
+
+  let updatedUser = u;
+  if (api.isOnline() && api.getToken()) {
+    try {
+      const res = await api.post(`/api/admin/users/${id}/acc-pro`, {});
+      updatedUser = res.user;
+      await loadUsersFromServer(currentPage);
+    } catch (e) {
+      showToast('Gagal ACC: ' + e.message, 'error');
+      return;
+    }
+  } else {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() + 1);
+    u.plan = 'pro';
+    u.expiry = d.toISOString().split('T')[0];
+    u.active = true;
+    saveUsers(allUsers);
+    renderUsers(allUsers);
+  }
+
+  // Siapkan teks konfirmasi untuk dikirimkan balik ke WhatsApp siswa
+  activeAccessUser = updatedUser;
+  const expStr = updatedUser.expiry || '1 Tahun';
+  const loginUrl = `${window.location.origin}/pages/login.html`;
+  const text = `Halo Kak ${updatedUser.name}! 👋\n\nAlhamdulillah, pembayaran Paket Pro Rp99.000 telah diverifikasi oleh admin. Akun Anda telah resmi kami *ACC / AKTIFKAN*! ✅\n\n📋 *Rincian Akun Pro:*
+• Email: ${updatedUser.email}
+• Status: Paket Pro SKD (Aktif 1 Tahun)
+• Masa Berlaku: s.d. ${expStr}
+• Portal Login: ${loginUrl}
+
+🎯 *Fasilitas yang Sekarang Sudah Terbuka:*
+✅ Simulasi CAT BKN Penuh (100 Soal)
+✅ Latihan 20 Bentuk Soal TIU HOTS
+✅ Bank Soal TWK (104 Soal) & TKP Situasional
+✅ Pembahasan Step-by-Step Lengkap
+✅ Akses Seluruh E-Book SiapLulus
+✅ Program 30 Hari Khatam Soal
+
+Selamat belajar, semoga sukses meraih NIP impian tahun ini! 🇮🇩✨`;
+
+  document.getElementById('accessTextarea').value = text;
+  document.getElementById('accessModalTitle').textContent = '✅ Akun Berhasil Di-ACC Pro!';
+  openModal('accessModal');
+  showToast(`✅ Akun "${updatedUser.name}" sukses di-ACC menjadi PRO!`, 'success');
+}
+
+function viewAccessModal(id) {
+  const u = allUsers.find(x => x.id === id);
+  if (!u) return;
+  showAccessModal(u, u.password || '•••••• (Sandi tersimpan)');
+}
+
+function showAccessModal(u, plainPwd) {
+  activeAccessUser = u;
+  const planNames = { free: 'Gratis (Free)', pro: 'Paket Pro SKD', premium: 'Paket Premium VIP' };
+  const expStr = u.expiry || 'Selamanya';
+  const text = `Halo Kak ${u.name}! 👋\n\nSelamat, akun belajar ujian CPNS / Kedinasan / TNI-POLRI Anda di *SiapLulus* telah AKTIF!\n\nBerikut rincian akun Anda:\n🌐 Portal Belajar: ${window.location.origin}/pages/login.html\n📧 Email: ${u.email}\n🔑 Password: ${plainPwd}\n💎 Paket: ${planNames[u.plan] || u.plan}\n⏳ Masa Berlaku: s.d. ${expStr}\n\nFitur yang dapat Anda akses:\n✅ Try Out CAT Sistem BKN Lengkap\n✅ 20 Bentuk Soal TIU & Pembahasan Step-by-Step\n✅ Program 30 Hari Khatam Soal\n✅ Download E-Book & Modul Latihan\n\nJika ada pertanyaan, silakan hubungi admin kami. Selamat belajar dan sukses lulus NIP tahun ini! 🎯🇮🇩`;
+
+  document.getElementById('accessTextarea').value = text;
+  openModal('accessModal');
+}
+
+function copyAccessText() {
+  const ta = document.getElementById('accessTextarea');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(() => {
+    showToast('📋 Pesan akun berhasil disalin ke clipboard!', 'success');
+  }).catch(() => {
+    document.execCommand('copy');
+    showToast('📋 Pesan akun berhasil disalin!', 'success');
+  });
+}
+
+function sendViaWA() {
+  if (!activeAccessUser) return;
+  let phone = (activeAccessUser.phone || '').replace(/[^0-9]/g, '');
+  if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+  const text = encodeURIComponent(document.getElementById('accessTextarea').value);
+  const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+  window.open(url, '_blank');
+}
+
+// Add User
+document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('newEmail').value.trim().toLowerCase();
+  const alertBox = document.getElementById('addAlertBox');
+  const plainPwd = document.getElementById('newPwd').value;
+  const payload = {
+    name: document.getElementById('newName').value.trim(),
+    email,
+    phone: document.getElementById('newPhone').value.trim(),
+    password: plainPwd,
+    plan: document.getElementById('newPlan').value,
+    expiry: document.getElementById('newExpiry').value || null,
+  };
+
+  let newUser;
+  if (api.isOnline() && api.getToken()) {
+    try {
+      const res = await api.post('/api/admin/users', payload);
+      newUser = res.user;
+      await loadUsersFromServer(1);
+    } catch (err) {
+      alertBox.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      return;
+    }
+  } else {
+    if (allUsers.find(u => u.email.toLowerCase() === email)) {
+      alertBox.innerHTML = '<div class="alert alert-danger">Email sudah terdaftar!</div>'; return;
+    }
+    newUser = { id: Date.now(), ...payload, role: 'user', active: true, joinDate: new Date().toISOString().split('T')[0] };
+    allUsers.push(newUser);
+    saveUsers(allUsers);
+    renderUsers(allUsers);
+  }
+
+  closeModal('addUserModal');
+  showToast('Pengguna "' + newUser.name + '" berhasil ditambahkan!', 'success');
+  document.getElementById('addUserForm').reset();
+  alertBox.innerHTML = '';
+  setTimeout(() => showAccessModal(newUser, plainPwd), 400);
+});
+
+function editUser(id) {
+  const u = allUsers.find(x => x.id === id);
+  if (!u) return;
+  document.getElementById('editId').value = u.id;
+  document.getElementById('editName').value = u.name;
+  document.getElementById('editEmail').value = u.email;
+  document.getElementById('editPhone').value = u.phone || '';
+  document.getElementById('editPlan').value = u.plan;
+  document.getElementById('editExpiry').value = u.expiry || '';
+  document.getElementById('editActive').value = u.active ? '1' : '0';
+  openModal('editUserModal');
+}
+
+document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = parseInt(document.getElementById('editId').value, 10);
+  const payload = {
+    name: document.getElementById('editName').value.trim(),
+    email: document.getElementById('editEmail').value.trim(),
+    phone: document.getElementById('editPhone').value,
+    plan: document.getElementById('editPlan').value,
+    expiry: document.getElementById('editExpiry').value || null,
+    active: document.getElementById('editActive').value === '1',
+  };
+
+  if (api.isOnline() && api.getToken()) {
+    try {
+      await api.put(`/api/admin/users/${id}`, payload);
+      await loadUsersFromServer(currentPage);
+    } catch (err) {
+      showToast('Gagal update: ' + err.message, 'error');
+      return;
+    }
+  } else {
+    const idx = allUsers.findIndex(u => u.id === id);
+    if (idx === -1) return;
+    allUsers[idx] = { ...allUsers[idx], ...payload };
+    saveUsers(allUsers);
+    renderUsers(allUsers);
+  }
+  closeModal('editUserModal');
+  showToast('Data pengguna berhasil diperbarui!', 'success');
+});
+
+async function toggleActive(id) {
+  const u = allUsers.find(x => x.id === id);
+  if (!u) return;
+  const nextActive = !u.active;
+  if (api.isOnline() && api.getToken()) {
+    try {
+      await api.put(`/api/admin/users/${id}`, { active: nextActive });
+      await loadUsersFromServer(currentPage);
+    } catch (err) {
+      showToast('Gagal: ' + err.message, 'error');
+      return;
+    }
+  } else {
+    u.active = nextActive;
+    saveUsers(allUsers);
+    renderUsers(allUsers);
+  }
+  showToast(`Pengguna ${nextActive ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
+}
+
+async function deleteUser(id) {
+  const u = allUsers.find(x => x.id === id);
+  if (!confirm(`Hapus pengguna "${u?.name}"? Tindakan ini tidak bisa dibatalkan!`)) return;
+  if (api.isOnline() && api.getToken()) {
+    try {
+      await api.del(`/api/admin/users/${id}`);
+      await loadUsersFromServer(currentPage);
+    } catch (err) {
+      showToast('Gagal menghapus: ' + err.message, 'error');
+      return;
+    }
+  } else {
+    allUsers = allUsers.filter(x => x.id !== id);
+    saveUsers(allUsers);
+    renderUsers(allUsers);
+  }
+  showToast('Pengguna berhasil dihapus.', 'success');
+}
+
+function exportCSV() {
+  const rows = [['ID','Nama','Email','HP','Paket','Status','Bergabung','Masa Aktif']];
+  allUsers.forEach(u => rows.push([u.id, u.name, u.email, u.phone || '', u.plan, u.active ? 'Aktif' : 'Nonaktif', u.joinDate || '', u.expiry || 'Selamanya']));
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'siaplulus-pengguna-' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  showToast('Data pengguna berhasil diekspor!', 'success');
+}
+</script>
+</body>
+</html>

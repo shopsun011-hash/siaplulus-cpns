@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistik & Progres – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .meter-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .meter-bar-container {
+      background: var(--gray-100);
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      margin: 0.75rem 0;
+    }
+    .meter-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .passing-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #DC2626;
+      z-index: 2;
+    }
+    .skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      gap: 1rem;
+    }
+    .skill-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      width: 160px;
+      flex-shrink: 0;
+    }
+    .skill-progress-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--gray-100);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .skill-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+    .skill-score {
+      font-size: 0.82rem;
+      font-weight: 700;
+      width: 45px;
+      text-align: right;
+      color: var(--gray-800);
+    }
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="navbar-logo">S</div>
+      <span class="navbar-name">Siap<span>Lulus</span></span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+        <a href="tryout.html" class="sidebar-link"><span class="icon">📝</span> Try Out</a>
+        <a href="ebook.html" class="sidebar-link"><span class="icon">📚</span> Download E-Book</a>
+        <a href="pembahasan.html" class="sidebar-link"><span class="icon">🔍</span> Pembahasan Soal</a>
+        <a href="program30.html" class="sidebar-link"><span class="icon">📅</span> Program 30 Hari</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Profil Saya</a>
+        <a href="statistik.html" class="sidebar-link active"><span class="icon">📊</span> Statistik Nilai</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">📊 Statistik & Kesiapan Passing Grade</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="tryout.html" class="btn btn-primary btn-sm">🚀 Ikuti Try Out Baru</a>
+        <div id="topbarAvatar" class="sidebar-user-avatar" style="cursor:pointer">?</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- SUMMARY METRICS -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.5rem">
+        <div class="meter-card">
+          <div style="font-size:0.8rem;color:var(--gray-500);font-weight:600;margin-bottom:0.25rem">TOTAL TRY OUT</div>
+          <div id="statTotalTO" style="font-size:1.8rem;font-weight:800;color:var(--gray-900)">8 Sesi</div>
+          <div style="font-size:0.75rem;color:var(--primary);margin-top:0.25rem">↗ +3 dalam 7 hari terakhir</div>
+        </div>
+        <div class="meter-card">
+          <div style="font-size:0.8rem;color:var(--gray-500);font-weight:600;margin-bottom:0.25rem">RATA-RATA SKOR</div>
+          <div id="statAvgScore" style="font-size:1.8rem;font-weight:800;color:var(--primary)">82 / 100</div>
+          <div style="font-size:0.75rem;color:var(--success);margin-top:0.25rem">✓ Di atas batas minimal</div>
+        </div>
+        <div class="meter-card">
+          <div style="font-size:0.8rem;color:var(--gray-500);font-weight:600;margin-bottom:0.25rem">PELUANG KELULUSAN SKD</div>
+          <div id="statPassRate" style="font-size:1.8rem;font-weight:800;color:var(--success)">87.5%</div>
+          <div style="font-size:0.75rem;color:var(--gray-500);margin-top:0.25rem">7 dari 8 lulus passing grade</div>
+        </div>
+        <div class="meter-card">
+          <div style="font-size:0.8rem;color:var(--gray-500);font-weight:600;margin-bottom:0.25rem">PROGRAM 30 HARI</div>
+          <div id="statProgress30" style="font-size:1.8rem;font-weight:800;color:var(--accent)">Hari ke-12</div>
+          <div style="font-size:0.75rem;color:var(--gray-500);margin-top:0.25rem">40% kurikulum terlampaui</div>
+        </div>
+      </div>
+
+      <!-- PASSING GRADE READINESS METER (OFFICIAL BKN STANDARDS) -->
+      <div class="meter-card" style="margin-bottom:1.5rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.25rem">
+          <div>
+            <h2 style="font-size:1.15rem;font-weight:800;color:var(--gray-900)">🎯 Radar Kesiapan Passing Grade SKD CPNS</h2>
+            <p style="font-size:0.82rem;color:var(--gray-500)">Tolok ukur nilai terhadap batas kelulusan resmi KepmenPAN-RB (TWK: 65, TIU: 80, TKP: 166).</p>
+          </div>
+          <span class="badge badge-success" style="font-size:0.85rem;padding:0.4rem 0.8rem">SIAP UJIAN CAT</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem">
+          <!-- TWK METER -->
+          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.25rem">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <span class="badge badge-success" style="margin-bottom:0.25rem">TWK</span>
+                <div style="font-size:0.9rem;font-weight:700">Tes Wawasan Kebangsaan</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:1.4rem;font-weight:800;color:var(--success)">85 <span style="font-size:0.75rem;color:var(--gray-500);font-weight:400">/ 150</span></div>
+                <div style="font-size:0.72rem;color:var(--gray-500)">Passing Grade: <strong>65</strong></div>
+              </div>
+            </div>
+            <div class="meter-bar-container">
+              <div class="meter-bar-fill" style="width: 56%; background: var(--success);"></div>
+              <div class="passing-marker" style="left: 43.3%;" title="Batas Passing Grade: 65"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--gray-500)">
+              <span style="color:var(--success);font-weight:700">✓ Surplus +20 Poin</span>
+              <span>Status: <strong style="color:var(--success)">AMAN</strong></span>
+            </div>
+          </div>
+
+          <!-- TIU METER -->
+          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.25rem">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <span class="badge badge-primary" style="margin-bottom:0.25rem">TIU</span>
+                <div style="font-size:0.9rem;font-weight:700">Tes Inteligensia Umum</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:1.4rem;font-weight:800;color:var(--primary)">110 <span style="font-size:0.75rem;color:var(--gray-500);font-weight:400">/ 175</span></div>
+                <div style="font-size:0.72rem;color:var(--gray-500)">Passing Grade: <strong>80</strong></div>
+              </div>
+            </div>
+            <div class="meter-bar-container">
+              <div class="meter-bar-fill" style="width: 62.8%; background: var(--primary);"></div>
+              <div class="passing-marker" style="left: 45.7%;" title="Batas Passing Grade: 80"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--gray-500)">
+              <span style="color:var(--primary);font-weight:700">✓ Surplus +30 Poin</span>
+              <span>Status: <strong style="color:var(--primary)">SANGAT BAIK</strong></span>
+            </div>
+          </div>
+
+          <!-- TKP METER -->
+          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.25rem">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <span class="badge badge-warning" style="margin-bottom:0.25rem">TKP</span>
+                <div style="font-size:0.9rem;font-weight:700">Tes Karakteristik Pribadi</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:1.4rem;font-weight:800;color:var(--accent)">182 <span style="font-size:0.75rem;color:var(--gray-500);font-weight:400">/ 225</span></div>
+                <div style="font-size:0.72rem;color:var(--gray-500)">Passing Grade: <strong>166</strong></div>
+              </div>
+            </div>
+            <div class="meter-bar-container">
+              <div class="meter-bar-fill" style="width: 80.8%; background: var(--accent);"></div>
+              <div class="passing-marker" style="left: 73.7%;" title="Batas Passing Grade: 166"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--gray-500)">
+              <span style="color:var(--accent);font-weight:700">✓ Surplus +16 Poin</span>
+              <span>Status: <strong style="color:var(--accent)">LULUS</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOTAL SKOR KUMULATIF -->
+        <div style="margin-top:1.25rem;padding:1rem;background:linear-gradient(135deg,rgba(37,99,235,0.06),rgba(16,185,129,0.06));border-radius:var(--radius-md);border:1px dashed var(--primary);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:var(--gray-900)">Simulasi Nilai Total Kumulatif: 377 / 550</div>
+            <div style="font-size:0.78rem;color:var(--gray-600)">Passing Grade Nasional BKN: 311 poin. Peringkat prediksi Anda: <strong>Top 12% Peserta</strong></div>
+          </div>
+          <span class="badge badge-success" style="font-size:0.88rem;padding:0.4rem 0.9rem">✅ LULUS PASSING GRADE NASIONAL</span>
+        </div>
+      </div>
+
+      <!-- DETAILED BREAKDOWN PER SUB-TOPIK -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;margin-bottom:1.5rem">
+        <!-- TIU BREAKDOWN (20 FORMS) -->
+        <div class="meter-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <h3 style="font-size:0.95rem;font-weight:800;color:var(--gray-900)">📐 Penguasaan Materi TIU</h3>
+            <span class="badge badge-primary">TIU</span>
+          </div>
+
+          <div class="skill-row">
+            <div class="skill-name">Deret Angka & Huruf</div>
+            <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:90%;background:var(--success)"></div></div>
+            <div class="skill-score" style="color:var(--success)">90%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Suku ke-n (Arit & Geo)</div>
+            <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:85%;background:var(--success)"></div></div>
+            <div class="skill-score" style="color:var(--success)">85%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Hitung Cepat & Aljabar</div>
+            <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:80%;background:var(--primary)"></div></div>
+            <div class="skill-score" style="color:var(--primary)">80%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Pecahan & Desimal</div>
+            <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:85%;background:var(--success)"></div></div>
+            <div class="skill-score" style="color:var(--success)">85%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Soal Cerita & Kecepatan</div>
+            <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:75%;background:var(--primary)"></div></div>
+            <div class="skill-score" style="color:var(--primary)">75%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Hubungan X dan Y</div>
+            <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:60%;background:var(--accent)"></div></div>
+            <div class="skill-score" style="color:var(--accent)">60%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Silogisme & Logika</div>
+            <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:55%;background:#DC2626"></div></div>
+            <div class="skill-score" style="color:#DC2626">55% ⚠️</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Penalaran Figural</div>
+            <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:88%;background:var(--success)"></div></div>
+            <div class="skill-score" style="color:var(--success)">88%</div>
+          </div>
+        </div>
+
+        <!-- TWK & TKP BREAKDOWN -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <!-- TWK BREAKDOWN -->
+          <div class="meter-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+              <h3 style="font-size:0.95rem;font-weight:800;color:var(--gray-900)">🏛️ Penguasaan Materi TWK</h3>
+              <span class="badge badge-success">TWK</span>
+            </div>
+            <div class="skill-row">
+              <div class="skill-name">Pilar Negara (Pancasila)</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:92%;background:var(--success)"></div></div>
+              <div class="skill-score" style="color:var(--success)">92%</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-name">UUD 1945 & Amandemen</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:80%;background:var(--primary)"></div></div>
+              <div class="skill-score" style="color:var(--primary)">80%</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-name">Bela Negara & Nasionalisme</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:85%;background:var(--success)"></div></div>
+              <div class="skill-score" style="color:var(--success)">85%</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-name">Integritas & Anti-Korupsi</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:78%;background:var(--primary)"></div></div>
+              <div class="skill-score" style="color:var(--primary)">78%</div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-name">Bahasa Indonesia (PUEBI)</div>
+              <div class="skill-progress-bar"><div class="skill-progress-fill" style="width:70%;background:var(--accent)"></div></div>
+              <div class="skill-score" style="color:var(--accent)">70%</div>
+            </div>
+          </div>
+
+          <!-- SMART RECOMMENDATION CARD -->
+          <div style="background:white;border:1px solid #FCD34D;border-radius:var(--radius-xl);padding:1.25rem;background:#FFFBEB">
+            <div style="display:flex;gap:0.75rem;align-items:flex-start">
+              <div style="font-size:1.5rem">💡</div>
+              <div>
+                <h4 style="font-size:0.92rem;font-weight:800;color:#92400E;margin-bottom:0.3rem">Rekomendasi Belajar Personal</h4>
+                <p style="font-size:0.8rem;color:#78350F;line-height:1.5;margin-bottom:0.75rem">
+                  Titik lemah terdeteksi pada <strong>Silogisme & Logika (55%)</strong> dan <strong>Hubungan X & Y (60%)</strong>. Pelajari trik diagram Venn di Modul Pembahasan dan selesaikan Program Hari ke-15 untuk menaikkan skor passing grade.
+                </p>
+                <div style="display:flex;gap:0.5rem">
+                  <a href="pembahasan.html" class="btn btn-sm btn-primary" style="background:#B45309;border:none">Pelajari Silogisme →</a>
+                  <a href="program30.html" class="btn btn-sm btn-secondary">Buka Hari 15</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIWAYAT LENGKAP TRY OUT TABLE -->
+      <div class="meter-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem">
+          <h3 style="font-size:1rem;font-weight:800;color:var(--gray-900)">📋 Riwayat Ujian & Evaluasi Lengkap</h3>
+          <div style="display:flex;gap:0.5rem">
+            <button onclick="filterHistory('all')" class="btn btn-sm btn-secondary active-filter" id="filterAll">Semua</button>
+            <button onclick="filterHistory('pass')" class="btn btn-sm btn-secondary" id="filterPass">Lulus Saja</button>
+            <button onclick="filterHistory('fail')" class="btn btn-sm btn-secondary" id="filterFail">Belum Lulus</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Jenis Try Out</th>
+                <th>Kategori</th>
+                <th>Skor Didapat</th>
+                <th>Jawaban Benar</th>
+                <th>Status BKN</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+let currentUser = null;
+let allHistory = [];
+
+document.addEventListener('DOMContentLoaded', async () => {
+  currentUser = (await auth.syncFromServer()) || auth.getUser();
+  if (!currentUser) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  await loadHistoryData();
+  renderHistoryTable('all');
+});
+
+async function loadHistoryData() {
+  if (api.isOnline() && api.getToken()) {
+    try {
+      const data = await api.get('/api/history');
+      if (data && Array.isArray(data.history)) {
+        allHistory = data.history;
+        storage.set('siaplulus_history_' + currentUser.id, allHistory);
+      }
+    } catch {
+      allHistory = storage.get('siaplulus_history_' + currentUser.id, []);
+    }
+  } else {
+    const stored = storage.get('siaplulus_history_' + currentUser.id, []);
+    allHistory = Array.isArray(stored) ? stored : [];
+  }
+
+  if (allHistory.length === 0) {
+    document.getElementById('statTotalTO').textContent = '0 Sesi';
+    document.getElementById('statAvgScore').textContent = '0';
+    document.getElementById('statPassRate').textContent = '0%';
+    return;
+  }
+
+  // Calculate summaries
+  document.getElementById('statTotalTO').textContent = allHistory.length + ' Sesi';
+  const totalScore = allHistory.reduce((acc, h) => acc + (Number(h.score) || 0), 0);
+  const avg = Math.round(totalScore / allHistory.length);
+  document.getElementById('statAvgScore').textContent = avg;
+
+  const passedCount = allHistory.filter(h => h.passed === true || h.status === 'LULUS' || (h.passed === undefined && h.score >= 70)).length;
+  const passRate = Math.round((passedCount / allHistory.length) * 100);
+  document.getElementById('statPassRate').textContent = passRate + '%';
+}
+
+function filterHistory(type) {
+  document.getElementById('filterAll').className = 'btn btn-sm ' + (type==='all'?'btn-primary':'btn-secondary');
+  document.getElementById('filterPass').className = 'btn btn-sm ' + (type==='pass'?'btn-primary':'btn-secondary');
+  document.getElementById('filterFail').className = 'btn btn-sm ' + (type==='fail'?'btn-primary':'btn-secondary');
+
+  renderHistoryTable(type);
+}
+
+function renderHistoryTable(filter) {
+  const tbody = document.getElementById('historyTableBody');
+  let list = allHistory;
+
+  const checkPass = (h) => h.passed === true || h.status === 'LULUS' || (h.passed === undefined && h.score >= 70);
+
+  if (filter === 'pass') {
+    list = allHistory.filter(checkPass);
+  } else if (filter === 'fail') {
+    list = allHistory.filter(h => !checkPass(h));
+  }
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--gray-400)">Belum ada riwayat Try Out. <a href="tryout.html" style="color:var(--primary);font-weight:700">Mulai Try Out sekarang →</a></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(h => {
+    const isPass = checkPass(h);
+    return `
+      <tr>
+        <td style="font-size:0.82rem;color:var(--gray-500)">${h.date || '-'}</td>
+        <td style="font-weight:700;font-size:0.88rem;color:var(--gray-900)">${h.label || 'Try Out'}</td>
+        <td><span class="badge badge-${h.category==='TIU'?'primary':h.category==='TWK'?'success':'warning'}">${h.category || 'SKD'}</span></td>
+        <td><strong style="font-size:1rem;color:${isPass?'var(--success)':'var(--danger)'}">${h.score ?? 0}</strong></td>
+        <td style="font-size:0.85rem">${h.correct ?? 0} / ${h.total ?? 0} soal</td>
+        <td>
+          <span class="badge ${isPass?'badge-success':'badge-danger'}">
+            ${isPass ? '✓ LULUS PG' : '✗ DI BAWAH PG'}
+          </span>
+        </td>
+        <td>
+          <a href="tryout.html" class="btn btn-secondary btn-sm" style="font-size:0.75rem;padding:0.25rem 0.6rem">
+            Latihan Lagi
+          </a>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+</script>
+</body>
+</html>

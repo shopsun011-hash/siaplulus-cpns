@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembayaran Paket Pro – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .pay-wrap { max-width: 540px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .pay-step { display:flex;align-items:center;gap:0.6rem;margin-bottom:1.5rem }
+    .step-num { width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;font-size:0.8rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0 }
+    .step-label { font-size:0.85rem;font-weight:700;color:var(--gray-700) }
+    .method-tabs { display:flex;gap:0.5rem;margin-bottom:1.25rem;flex-wrap:wrap }
+    .method-tab { flex:1;min-width:100px;padding:0.65rem 0.5rem;border:2px solid var(--gray-200);border-radius:var(--radius-lg);text-align:center;cursor:pointer;font-size:0.82rem;font-weight:700;color:var(--gray-600);background:white;transition:var(--transition) }
+    .method-tab.active { border-color:var(--primary);background:var(--primary-light);color:var(--primary) }
+    .method-panel { display:none }
+    .method-panel.active { display:block }
+    .qris-box { background:linear-gradient(135deg,#F0FDF4,#ECFDF5);border:2px solid #10B981;border-radius:var(--radius-xl);padding:1.5rem;text-align:center;margin-bottom:1rem }
+    .qris-placeholder { width:220px;height:220px;margin:0 auto 1rem;background:white;border:3px solid #10B981;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden }
+    .qris-placeholder img { width:100%;height:100%;object-fit:contain }
+    .qris-placeholder .qr-fallback { font-size:3rem;color:#10B981 }
+    .transfer-box { background:#EFF6FF;border:2px solid var(--primary);border-radius:var(--radius-xl);padding:1.25rem;margin-bottom:1rem }
+    .bank-row { display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid #BFDBFE }
+    .bank-row:last-child { border-bottom:none }
+    .bank-label { font-size:0.8rem;color:var(--gray-500);margin-bottom:0.1rem }
+    .bank-value { font-size:1rem;font-weight:800;color:var(--gray-900) }
+    .copy-btn { background:var(--primary);color:white;border:none;border-radius:var(--radius);padding:0.3rem 0.75rem;font-size:0.75rem;font-weight:700;cursor:pointer;flex-shrink:0 }
+    .copy-btn:hover { background:#1D4ED8 }
+    .wa-confirm-box { background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:2px solid #16A34A;border-radius:var(--radius-xl);padding:1.5rem;text-align:center }
+    .wa-btn { display:inline-flex;align-items:center;gap:0.5rem;background:#16A34A;color:white;padding:0.9rem 2rem;border-radius:var(--radius-full);font-weight:800;font-size:1rem;text-decoration:none;transition:var(--transition);margin-top:1rem }
+    .wa-btn:hover { background:#15803D;transform:translateY(-2px);box-shadow:0 6px 20px rgba(22,163,74,0.3) }
+    .steps-list { display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem }
+    .step-item { display:flex;gap:0.75rem;align-items:flex-start;background:white;border:1.5px solid var(--gray-100);border-radius:var(--radius-lg);padding:0.9rem }
+    .step-icon { font-size:1.3rem;flex-shrink:0 }
+    .step-text { font-size:0.85rem;color:var(--gray-700);line-height:1.5 }
+    .step-text strong { color:var(--gray-900) }
+    .package-card { background:linear-gradient(135deg,var(--primary),#1E40AF);border-radius:var(--radius-xl);padding:1.25rem;color:white;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem }
+    .pkg-name { font-size:1.1rem;font-weight:800 }
+    .pkg-desc { font-size:0.8rem;opacity:0.85;margin-top:0.2rem }
+    .pkg-price { font-size:1.6rem;font-weight:800 }
+    .pkg-price-sub { font-size:0.72rem;opacity:0.75;text-align:right }
+    .alert-pending { background:#FFFBEB;border:2px solid #FCD34D;border-radius:var(--radius-xl);padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:flex-start;gap:0.75rem }
+    .timer-badge { background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:var(--radius);padding:0.4rem 0.9rem;font-size:0.8rem;font-weight:700;color:var(--primary);display:inline-flex;align-items:center;gap:0.4rem;margin-bottom:1rem }
+    .gopay-box { background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:2px solid #F97316;border-radius:var(--radius-xl);padding:1.5rem;text-align:center;margin-bottom:1rem }
+    .gopay-logo { font-size:2.5rem;margin-bottom:0.5rem }
+    .gopay-number { font-size:1.5rem;font-weight:800;color:#EA580C;letter-spacing:0.08em;margin:0.5rem 0 }
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="navbar-logo">S</div>
+      <span class="navbar-name">Siap<span>Lulus</span></span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+        <a href="tryout.html" class="sidebar-link"><span class="icon">📝</span> Try Out</a>
+        <a href="ebook.html" class="sidebar-link"><span class="icon">📚</span> Download E-Book</a>
+        <a href="pembahasan.html" class="sidebar-link"><span class="icon">🔍</span> Pembahasan Soal</a>
+        <a href="program30.html" class="sidebar-link"><span class="icon">📅</span> Program 30 Hari</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Profil Saya</a>
+        <a href="statistik.html" class="sidebar-link"><span class="icon">📊</span> Statistik Nilai</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser"></div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">💳 Upgrade ke Paket Pro</span>
+      </div>
+      <div class="topbar-actions">
+        <div id="topbarPlanBadge" style="font-size:0.75rem;font-weight:700;padding:0.25rem 0.65rem;border-radius:var(--radius-full);background:var(--gray-100);color:var(--gray-700)">-</div>
+        <div id="topbarAvatar" class="sidebar-user-avatar" style="cursor:pointer" onclick="location.href='profile.html'">?</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <div class="pay-wrap">
+
+        <!-- HEADER PAKET -->
+        <div class="package-card">
+          <div>
+            <div class="pkg-name">⭐ Paket Pro – Akses Penuh</div>
+            <div class="pkg-desc">Try Out Lengkap · E-Book · Pembahasan Step-by-Step · Program 30 Hari</div>
+          </div>
+          <div>
+            <div class="pkg-price">Rp99.000</div>
+            <div class="pkg-price-sub">Bayar sekali · Akses 1 Tahun</div>
+          </div>
+        </div>
+
+        <!-- ALERT JIKA SUDAH PRO -->
+        <div id="alreadyProAlert" style="display:none" class="alert alert-success" style="margin-bottom:1.25rem">
+          ✅ Anda sudah memiliki Paket Pro yang aktif! Tidak perlu melakukan pembayaran lagi.
+          <a href="dashboard.html" style="color:var(--success);font-weight:700;margin-left:0.5rem">Ke Dashboard →</a>
+        </div>
+
+        <!-- INFO WAKTU KONFIRMASI -->
+        <div class="alert-pending">
+          <span style="font-size:1.3rem">⏱</span>
+          <div style="font-size:0.85rem;color:#92400E">
+            <strong>Konfirmasi dalam 1×24 jam.</strong> Setelah membayar, kirim bukti transfer ke WhatsApp admin. Akun akan diaktifkan manual oleh admin setelah verifikasi.
+          </div>
+        </div>
+
+        <!-- CARA PEMBAYARAN -->
+        <div style="margin-bottom:1rem">
+          <div style="font-size:0.75rem;font-weight:800;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem">Pilih Metode Pembayaran</div>
+          <div class="method-tabs">
+            <button type="button" class="method-tab active" onclick="switchMethod('qris', this)">
+              <div style="font-size:1.3rem">⬛</div>
+              <div>QRIS</div>
+            </button>
+            <button type="button" class="method-tab" onclick="switchMethod('gopay', this)">
+              <div style="font-size:1.3rem">💚</div>
+              <div>GoPay</div>
+            </button>
+            <button type="button" class="method-tab" onclick="switchMethod('transfer', this)">
+              <div style="font-size:1.3rem">🏦</div>
+              <div>Transfer Bank</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL QRIS -->
+        <div class="method-panel active" id="panel-qris">
+          <div class="qris-box">
+            <div style="font-size:0.8rem;font-weight:800;color:#065F46;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.05em">🔲 Bayar via QRIS</div>
+            <div class="qris-placeholder" id="qrisImgWrap">
+              <!-- Ganti src ke ../assets/qris.png jika sudah upload foto QRIS asli -->
+              <img id="qrisImg" src="../assets/qris.svg" alt="QR Code Pembayaran" />
+            </div>
+            <div style="font-size:0.82rem;color:#065F46;font-weight:700;margin-bottom:0.3rem">Scan QR Code dengan aplikasi apapun</div>
+            <div style="font-size:0.78rem;color:#6B7280">GoPay · OVO · Dana · LinkAja · Shopee Pay · M-Banking</div>
+            <div style="margin-top:1rem;padding:0.65rem 1.25rem;background:white;border-radius:var(--radius);border:1.5px solid #10B981;display:inline-block">
+              <div style="font-size:0.72rem;color:#6B7280;margin-bottom:0.1rem">Nominal Pembayaran</div>
+              <div style="font-size:1.3rem;font-weight:800;color:#065F46">Rp 99.000</div>
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--gray-500);text-align:center;margin-bottom:1rem">
+            💡 Pastikan nominal pembayaran tepat <strong>Rp99.000</strong> agar mudah diverifikasi admin.
+          </div>
+        </div>
+
+        <!-- PANEL GOPAY -->
+        <div class="method-panel" id="panel-gopay">
+          <div class="gopay-box">
+            <div style="font-size:0.8rem;font-weight:800;color:#9A3412;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.05em">💚 Transfer GoPay</div>
+            <div class="gopay-logo">💚</div>
+            <div style="font-size:0.85rem;color:#9A3412;font-weight:700;margin-bottom:0.25rem">Nomor GoPay / No. HP</div>
+            <div class="gopay-number" id="gopayNumber">0822-9295-8132</div>
+            <div style="font-size:0.82rem;color:#9A3412;font-weight:700;margin-bottom:0.25rem">Atas Nama</div>
+            <div style="font-size:1rem;font-weight:800;color:#EA580C;margin-bottom:1rem">Admin SiapLulus</div>
+            <button onclick="copyText('082292958132','gopay')" class="copy-btn" style="background:#F97316;border-radius:var(--radius-full);padding:0.5rem 1.5rem;font-size:0.85rem">
+              📋 Salin Nomor
+            </button>
+            <div style="margin-top:1rem;padding:0.65rem 1.25rem;background:white;border-radius:var(--radius);border:1.5px solid #F97316;display:inline-block">
+              <div style="font-size:0.72rem;color:#6B7280;margin-bottom:0.1rem">Nominal Pembayaran</div>
+              <div style="font-size:1.3rem;font-weight:800;color:#EA580C">Rp 99.000</div>
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--gray-500);text-align:center;margin-bottom:1rem">
+            💡 Buka GoPay → Kirim → Masukkan nomor di atas → isi nominal <strong>Rp99.000</strong> → kirim.
+          </div>
+        </div>
+
+        <!-- PANEL TRANSFER BANK -->
+        <div class="method-panel" id="panel-transfer">
+          <div class="transfer-box">
+            <div style="font-size:0.8rem;font-weight:800;color:#1E40AF;margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.05em">🏦 Transfer Bank</div>
+            <div class="bank-row">
+              <div>
+                <div class="bank-label">Bank</div>
+                <div class="bank-value">🏦 SeaBank</div>
+              </div>
+            </div>
+            <div class="bank-row">
+              <div>
+                <div class="bank-label">Nomor Rekening</div>
+                <div class="bank-value" id="rekNumber">[ Isi nomor rekening SeaBank ]</div>
+              </div>
+              <button onclick="copyText(document.getElementById('rekNumber').textContent,'rek')" class="copy-btn">📋 Salin</button>
+            </div>
+            <div class="bank-row">
+              <div>
+                <div class="bank-label">Atas Nama</div>
+                <div class="bank-value">Admin SiapLulus</div>
+              </div>
+            </div>
+            <div class="bank-row">
+              <div>
+                <div class="bank-label">Nominal Transfer</div>
+                <div class="bank-value" style="color:var(--primary)">Rp 99.000</div>
+              </div>
+              <button onclick="copyText('99000','nominal')" class="copy-btn">📋 Salin</button>
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--gray-500);text-align:center;margin-bottom:1rem">
+            💡 Transfer tepat <strong>Rp99.000</strong>. Simpan bukti transfer (screenshot) untuk dikirim ke WhatsApp admin.
+          </div>
+        </div>
+
+        <!-- LANGKAH SETELAH BAYAR -->
+        <div style="margin-top:1.5rem;margin-bottom:1rem">
+          <div style="font-size:0.75rem;font-weight:800;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem">📋 Langkah Setelah Membayar</div>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-icon">1️⃣</div>
+              <div class="step-text">
+                <strong>Bayar sesuai nominal</strong> – Transfer / scan QRIS / GoPay sejumlah <strong>Rp99.000</strong> ke rekening/nomor yang tertera di atas.
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-icon">2️⃣</div>
+              <div class="step-text">
+                <strong>Screenshot bukti pembayaran</strong> – Ambil tangkapan layar notifikasi transfer atau resi pembayaran dari aplikasimu.
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-icon">3️⃣</div>
+              <div class="step-text">
+                <strong>Kirim ke WhatsApp Admin</strong> – Tekan tombol di bawah, pesan otomatis terisi lengkap dengan data akunmu. Lampirkan foto bukti bayar.
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-icon">4️⃣</div>
+              <div class="step-text">
+                <strong>Tunggu konfirmasi admin</strong> – Admin akan memverifikasi dan mengaktifkan akun Pro-mu dalam waktu <strong>1×24 jam</strong>. Kamu akan dihubungi balik via WhatsApp. ✅
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOMBOL KONFIRMASI WA -->
+        <div class="wa-confirm-box">
+          <div style="font-size:0.8rem;font-weight:800;color:#14532D;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem">Konfirmasi Pembayaran</div>
+          <div style="font-size:0.9rem;color:#166534;margin-bottom:0.25rem">
+            Setelah membayar, kirim bukti ke WhatsApp admin untuk aktivasi akun Pro.
+          </div>
+          <div style="font-size:0.82rem;color:#6B7280;margin-bottom:0.25rem">Admin merespons dalam jam kerja (08.00–21.00 WIB)</div>
+          <a id="waBtn" href="#" onclick="openWhatsApp(event)" class="wa-btn">
+            <span style="font-size:1.3rem">💬</span> Konfirmasi via WhatsApp
+          </a>
+          <div style="font-size:0.75rem;color:#6B7280;margin-top:0.75rem">
+            📞 Admin: <strong>0822-9295-8132</strong>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:1.5rem">
+          <a href="profile.html" style="color:var(--gray-400);font-size:0.82rem">← Kembali ke Profil</a>
+        </div>
+
+      </div>
+    </div><!-- /page-content -->
+  </div><!-- /main-content -->
+</div><!-- /dashboard-layout -->
+
+<!-- TOAST -->
+<div id="toastBox" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none"></div>
+
+<script src="../js/main.js"></script>
+<script>
+// ===== INIT =====
+let currentUser = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!auth.requireAuth()) return;
+  currentUser = auth.getUser();
+
+  // Jika sudah Pro, tampilkan notice
+  if (currentUser.plan === 'pro' || currentUser.plan === 'premium') {
+    document.getElementById('alreadyProAlert').style.display = 'block';
+  }
+
+  // Isi topbar
+  const badge = document.getElementById('topbarPlanBadge');
+  const avatar = document.getElementById('topbarAvatar');
+  const planMap = { free:'Gratis', pro:'Pro ⭐', premium:'VIP 👑', admin:'Admin' };
+  if (badge) badge.textContent = planMap[currentUser.plan] || currentUser.plan;
+  if (avatar) avatar.textContent = (currentUser.name||'U')[0].toUpperCase();
+
+  // Sidebar user
+  const su = document.getElementById('sidebarUser');
+  if (su) su.innerHTML = `
+    <div class="sidebar-user-avatar">${(currentUser.name||'U')[0].toUpperCase()}</div>
+    <div class="sidebar-user-info">
+      <div class="sidebar-user-name">${currentUser.name||'Pengguna'}</div>
+      <div class="sidebar-user-plan">${planMap[currentUser.plan]||currentUser.plan}</div>
+    </div>`;
+});
+
+// ===== SWITCH METODE =====
+function switchMethod(method, btn) {
+  document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.method-panel').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('panel-' + method).classList.add('active');
+}
+
+// ===== COPY TEXT =====
+function copyText(text, label) {
+  const clean = text.replace(/[\s\[\]]/g, '');
+  if (!clean || clean.includes('Isi')) {
+    showToast('Nomor rekening belum diisi oleh admin.', 'warning');
+    return;
+  }
+  navigator.clipboard.writeText(clean).then(() => {
+    const labels = { gopay:'Nomor GoPay', rek:'Nomor Rekening', nominal:'Nominal' };
+    showToast('✅ ' + (labels[label]||'Teks') + ' berhasil disalin!', 'success');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = clean;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ Berhasil disalin!', 'success');
+  });
+}
+
+// ===== OPEN WHATSAPP =====
+function openWhatsApp(e) {
+  e.preventDefault();
+  const name = currentUser ? currentUser.name : 'Pengguna';
+  const email = currentUser ? currentUser.email : '-';
+  const plan = 'Paket Pro – Rp99.000';
+  
+  // Deteksi metode aktif
+  const activePanel = document.querySelector('.method-panel.active');
+  let metodeBayar = 'QRIS';
+  let methodKey = 'qris';
+  if (activePanel && activePanel.id === 'panel-gopay') { metodeBayar = 'GoPay'; methodKey = 'gopay'; }
+  if (activePanel && activePanel.id === 'panel-transfer') { metodeBayar = 'Transfer Bank SeaBank'; methodKey = 'seabank'; }
+
+  if (api.isOnline() && api.getToken()) {
+    api.post('/api/payments', { plan: 'pro', amount: 99000, method: methodKey }).catch(() => {});
+  }
+
+  const pesan = `Halo Admin SiapLulus 👋
+
+Saya ingin mengkonfirmasi pembayaran upgrade akun:
+
+📋 *Data Akun:*
+• Nama: ${name}
+• Email: ${email}
+
+💎 *Paket yang Dipilih:*
+• ${plan}
+
+💳 *Metode Pembayaran:*
+• ${metodeBayar}
+
+📎 Terlampir bukti pembayaran saya.
+
+Mohon diaktifkan akun Pro saya ya, terima kasih! 🙏`;
+
+  const waNumber = '6282292958132'; // 082292958132 → 6282292958132
+  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(pesan)}`;
+  window.open(url, '_blank');
+}
+
+// ===== TOAST =====
+function showToast(msg, type='info') {
+  const box = document.getElementById('toastBox');
+  const t = document.createElement('div');
+  const colors = { success:'#059669', danger:'#DC2626', info:'#2563EB', warning:'#D97706' };
+  t.style.cssText = `background:${colors[type]||colors.info};color:white;padding:0.75rem 1.25rem;border-radius:var(--radius-lg);font-size:0.85rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,0.15);max-width:320px;pointer-events:auto;`;
+  t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+</script>
+</body>
+</html>

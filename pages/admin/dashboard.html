@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <style>
+    .admin-sidebar .sidebar-link.active { background: rgba(255,255,255,0.1); color: white; }
+    .admin-sidebar .sidebar-link { color: rgba(255,255,255,0.7); }
+    .admin-sidebar .sidebar-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    .admin-sidebar .sidebar-section-title { color: rgba(255,255,255,0.4); }
+    .admin-sidebar { background: var(--gray-900); border-color: rgba(255,255,255,0.1); }
+    .admin-sidebar .sidebar-logo { border-color: rgba(255,255,255,0.1); }
+    .admin-sidebar .sidebar-footer { border-color: rgba(255,255,255,0.1); }
+    .admin-sidebar .sidebar-user-info .name { color: rgba(255,255,255,0.9); }
+    .admin-sidebar .sidebar-user-info .role { color: rgba(255,255,255,0.5); }
+    .admin-sidebar .navbar-name { color: white; }
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar admin-sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="navbar-logo">S</div>
+      <div>
+        <span class="navbar-name">Siap<span>Lulus</span></span>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);font-weight:700;letter-spacing:0.08em">ADMIN</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Dashboard</div>
+        <a href="dashboard.html" class="sidebar-link active"><span class="icon">📊</span> Overview</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Manajemen</div>
+        <a href="users.html" class="sidebar-link"><span class="icon">👥</span> Kelola Pengguna</a>
+        <a href="soal.html" class="sidebar-link"><span class="icon">📝</span> Kelola Soal</a>
+        <a href="ebook-admin.html" class="sidebar-link"><span class="icon">📚</span> Kelola E-Book</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Laporan</div>
+        <a href="laporan.html" class="sidebar-link"><span class="icon">📈</span> Laporan & Statistik</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="../../index.html" class="sidebar-link"><span class="icon">🌐</span> Lihat Website</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser"></div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">📊 Admin Dashboard</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge badge-danger" style="font-size:0.75rem">🛡️ Admin Mode</span>
+        <div class="sidebar-user-avatar" id="topbarAvatar" style="cursor:pointer">A</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- STAT CARDS -->
+      <div class="stats-grid" id="adminStats"></div>
+
+      <!-- QUICK ACTIONS -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.5rem">
+        <a href="users.html" style="background:var(--primary);color:white;border-radius:var(--radius-lg);padding:1.25rem;display:flex;align-items:center;gap:0.75rem;text-decoration:none;transition:var(--transition)" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:1.5rem">👤</div>
+          <div><div style="font-weight:700;font-size:0.95rem">Kelola Siswa</div><div style="font-size:0.78rem;opacity:0.8">Buat & aktivasi akun</div></div>
+        </a>
+        <a href="soal.html" style="background:var(--success);color:white;border-radius:var(--radius-lg);padding:1.25rem;display:flex;align-items:center;gap:0.75rem;text-decoration:none;transition:var(--transition)" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:1.5rem">📝</div>
+          <div><div style="font-weight:700;font-size:0.95rem">Bank Soal CAT</div><div style="font-size:0.78rem;opacity:0.8">Kelola soal & kunci</div></div>
+        </a>
+        <a href="ebook-admin.html" style="background:#8B5CF6;color:white;border-radius:var(--radius-lg);padding:1.25rem;display:flex;align-items:center;gap:0.75rem;text-decoration:none;transition:var(--transition)" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:1.5rem">📚</div>
+          <div><div style="font-weight:700;font-size:0.95rem">Kelola E-Book</div><div style="font-size:0.78rem;opacity:0.8">Modul & materi PDF</div></div>
+        </a>
+        <a href="laporan.html" style="background:var(--accent);color:white;border-radius:var(--radius-lg);padding:1.25rem;display:flex;align-items:center;gap:0.75rem;text-decoration:none;transition:var(--transition)" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:1.5rem">📈</div>
+          <div><div style="font-weight:700;font-size:0.95rem">Lihat Laporan</div><div style="font-size:0.78rem;opacity:0.8">Statistik platform</div></div>
+        </a>
+      </div>
+
+      <!-- USERS TABLE -->
+      <div class="table-wrapper">
+        <div class="table-header">
+          <span class="table-title">👥 Pengguna Terbaru</span>
+          <a href="users.html" class="btn btn-primary btn-sm">➕ Tambah Pengguna</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th><th>Email</th><th>Paket</th><th>Status</th><th>Bergabung</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../../js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!auth.requireAdmin()) return;
+  const user = (await auth.syncFromServer()) || auth.getUser();
+  document.getElementById('sidebarUser').innerHTML = `<div class="sidebar-user-avatar">${user.name.charAt(0)}</div><div class="sidebar-user-info"><div class="name">${user.name}</div><div class="role">Administrator</div></div>`;
+  document.getElementById('topbarAvatar').textContent = user.name.charAt(0).toUpperCase();
+
+  let totalUsers = 0, paidUsers = 0, totalQuestions = '50+', totalEbooks = 4, users = [];
+
+  if (api.isOnline() && api.getToken()) {
+    try {
+      const s = await api.get('/api/admin/stats');
+      totalUsers = s.totalUsers;
+      paidUsers = s.proUsers;
+      totalQuestions = formatNum(s.totalQuestions);
+      totalEbooks = s.totalEbooks;
+      users = s.recentUsers || [];
+    } catch {}
+  } else {
+    users = getUsers();
+    totalUsers = users.filter(u => u.role !== 'admin').length;
+    paidUsers = users.filter(u => u.plan === 'pro' || u.plan === 'premium').length;
+    totalEbooks = (storage.get('ebooks') || []).length || 4;
+  }
+
+  document.getElementById('adminStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-card-top"><div class="stat-card-icon" style="background:#EFF6FF">👥</div><span class="stat-card-trend up">DB</span></div>
+      <div class="stat-card-num">${formatNum(totalUsers)}</div>
+      <div class="stat-card-label">Total Pengguna</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-top"><div class="stat-card-icon" style="background:var(--primary-light)">💎</div><span class="stat-card-trend up">Pro/VIP</span></div>
+      <div class="stat-card-num">${formatNum(paidUsers)}</div>
+      <div class="stat-card-label">Pengguna Berbayar</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-top"><div class="stat-card-icon" style="background:#ECFDF5">📝</div></div>
+      <div class="stat-card-num">${totalQuestions}</div>
+      <div class="stat-card-label">Total Soal di DB</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-top"><div class="stat-card-icon" style="background:#FEF3C7">📚</div></div>
+      <div class="stat-card-num">${totalEbooks}</div>
+      <div class="stat-card-label">E-Book Tersedia</div>
+    </div>`;
+
+  const planBadge = { free: 'badge-gray', pro: 'badge-primary', premium: 'badge-warning' };
+  document.getElementById('usersTableBody').innerHTML = users.map(u => `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td style="color:var(--gray-500)">${u.email}</td>
+      <td><span class="badge ${planBadge[u.plan] || 'badge-gray'}">${u.plan}</span></td>
+      <td><span class="badge ${u.active ? 'badge-success' : 'badge-danger'}">${u.active ? 'Aktif' : 'Nonaktif'}</span></td>
+      <td style="color:var(--gray-500)">${u.joinDate || '-'}</td>
+      <td>
+        <div class="action-btns">
+          ${u.role !== 'admin' ? `<button onclick="toggleUser(${u.id})" class="btn btn-sm ${u.active ? 'btn-danger' : 'btn-success'}">${u.active ? 'Nonaktifkan' : 'Aktifkan'}</button>` : '<span style="color:var(--gray-400);font-size:0.8rem">Admin</span>'}
+        </div>
+      </td>
+    </tr>`).join('');
+});
+
+function toggleUser(id) {
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === id);
+  if (idx === -1) return;
+  users[idx].active = !users[idx].active;
+  saveUsers(users);
+  showToast(`Pengguna ${users[idx].active ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
+  setTimeout(() => location.reload(), 700);
+}
+</script>
+</body>
+</html>

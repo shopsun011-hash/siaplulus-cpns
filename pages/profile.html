@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Saya – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="dashboard-layout">
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="navbar-logo">S</div>
+      <span class="navbar-name">Siap<span>Lulus</span></span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+        <a href="tryout.html" class="sidebar-link"><span class="icon">📝</span> Try Out</a>
+        <a href="ebook.html" class="sidebar-link"><span class="icon">📚</span> Download E-Book</a>
+        <a href="pembahasan.html" class="sidebar-link"><span class="icon">🔍</span> Pembahasan Soal</a>
+        <a href="program30.html" class="sidebar-link"><span class="icon">📅</span> Program 30 Hari</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akun</div>
+        <a href="profile.html" class="sidebar-link active"><span class="icon">👤</span> Profil Saya</a>
+        <a href="statistik.html" class="sidebar-link"><span class="icon">📊</span> Statistik Nilai</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">👤 Profil & Pengaturan Akun</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="topbarPlanBadge" class="badge badge-primary">PRO</span>
+        <div id="topbarAvatar" class="sidebar-user-avatar" style="cursor:pointer">?</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- HERO PROFILE CARD -->
+      <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.75rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm);display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:1.25rem">
+          <div id="profileBigAvatar" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:800;box-shadow:0 4px 14px rgba(37,99,235,0.25)">
+            U
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem">
+              <h2 id="profileName" style="font-size:1.35rem;font-weight:800;color:var(--gray-900)">Budi Santoso</h2>
+              <span id="profilePlanBadge" class="badge badge-primary">PRO</span>
+            </div>
+            <p id="profileEmail" style="font-size:0.88rem;color:var(--gray-500);margin-bottom:0.4rem">budi@email.com</p>
+            <div style="display:flex;gap:1rem;font-size:0.8rem;color:var(--gray-600);flex-wrap:wrap">
+              <span>🎯 Target: <strong id="profileTarget">CPNS Kemenkumham</strong></span>
+              <span>📅 Bergabung: <strong id="profileJoinDate">10 Jan 2026</strong></span>
+              <span>⏳ Status Paket: <strong id="profileExpiry" style="color:var(--success)">Aktif (s.d. 31 Des 2026)</strong></span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+          <button onclick="document.getElementById('planSection').scrollIntoView({behavior:'smooth'})" class="btn btn-primary btn-sm">
+            ⚡ Upgrade Paket
+          </button>
+          <button onclick="auth.logout()" class="btn btn-secondary btn-sm" style="color:var(--danger)">
+            Keluar Akun
+          </button>
+        </div>
+      </div>
+
+      <!-- GRID DUA KOLOM: FORM DATA & TARGET UJIAN -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;margin-bottom:1.5rem">
+        <!-- FORM EDIT PROFIL -->
+        <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.5rem;box-shadow:var(--shadow-sm)">
+          <h3 style="font-size:1rem;font-weight:800;color:var(--gray-900);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.5rem">
+            ✏️ Data Informasi Pribadi
+          </h3>
+          <form id="profileForm" onsubmit="saveProfile(event)">
+            <div class="form-group">
+              <label class="form-label">Nama Lengkap</label>
+              <input type="text" id="inputName" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Alamat Email (Akun)</label>
+              <input type="email" id="inputEmail" class="form-input" disabled style="background:var(--gray-100);cursor:not-allowed" />
+              <small style="color:var(--gray-400);font-size:0.75rem">Email akun terdaftar tidak dapat diubah sendiri.</small>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nomor WhatsApp</label>
+              <input type="tel" id="inputPhone" class="form-input" placeholder="081234567890" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target Ujian Utama</label>
+              <select id="selectTarget" class="form-select">
+                <option value="CPNS Kemenkumham">CPNS – Penjaga Tahanan / Kemenkumham</option>
+                <option value="CPNS Kejaksaan RI">CPNS – Kejaksaan RI</option>
+                <option value="CPNS Kemendikbud & Instansi Pusat">CPNS – Kementerian / Lembaga Pusat</option>
+                <option value="CPNS Pemerintah Daerah">CPNS – Pemerintah Daerah (Provinsi/Kota/Kab)</option>
+                <option value="Kedinasan STIN / IPDN">Kedinasan – IPDN / STIN</option>
+                <option value="Kedinasan PKN STAN">Kedinasan – PKN STAN</option>
+                <option value="Kedinasan Poltekip / Poltekim">Kedinasan – POLTEKIP / POLTEKIM</option>
+                <option value="TNI AD / AL / AU">TNI – Taruna Akmil / Bintara / Tamtama</option>
+                <option value="POLRI Akpol / Bintara">POLRI – Akpol / Bintara / Tamtama</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Asal Instansi / Universitas / Sekolah</label>
+              <input type="text" id="inputOrigin" class="form-input" placeholder="Contoh: Universitas Indonesia / SMAN 1" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Simpan Perubahan</button>
+          </form>
+        </div>
+
+        <!-- FORM GANTI PASSWORD & KEAMANAN -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.5rem;box-shadow:var(--shadow-sm)">
+            <h3 style="font-size:1rem;font-weight:800;color:var(--gray-900);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.5rem">
+              🔒 Keamanan & Ganti Sandi
+            </h3>
+            <form id="passwordForm" onsubmit="changePassword(event)">
+              <div class="form-group">
+                <label class="form-label">Kata Sandi Saat Ini</label>
+                <input type="password" id="inputOldPass" class="form-input" placeholder="••••••••" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Kata Sandi Baru</label>
+                <input type="password" id="inputNewPass" class="form-input" placeholder="Minimal 6 karakter" required minlength="6" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Konfirmasi Kata Sandi Baru</label>
+                <input type="password" id="inputConfirmPass" class="form-input" placeholder="Ulangi kata sandi baru" required minlength="6" />
+              </div>
+              <button type="submit" class="btn btn-secondary btn-block">Perbarui Kata Sandi</button>
+            </form>
+          </div>
+
+          <!-- INFO PERANGKAT & AKUN -->
+          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.25rem">
+            <h4 style="font-size:0.88rem;font-weight:700;color:var(--gray-800);margin-bottom:0.6rem">🛡️ Perlindungan Akun Anda</h4>
+            <p style="font-size:0.8rem;color:var(--gray-600);line-height:1.5;margin-bottom:0.75rem">
+              Akun Anda terhubung secara personal. Try out, statistik passing grade, serta sertifikat nilai tersimpan secara aman di peramban ini.
+            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--gray-500)">
+              <span>Sesi Login: Aktif</span>
+              <span id="sessionDevice">Platform: Web Browser</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPGRADE PAKET SECTION -->
+      <div id="planSection" style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.75rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm)">
+        <div style="text-align:center;max-width:600px;margin:0 auto 1.75rem auto">
+          <span class="badge badge-warning" style="margin-bottom:0.5rem">PAKET BERLANGGANAN</span>
+          <h2 style="font-size:1.4rem;font-weight:800;color:var(--gray-900);margin-bottom:0.5rem">Pilih Paket Belajar Sesuai Kebutuhan Anda</h2>
+          <p style="font-size:0.85rem;color:var(--gray-500)">Dapatkan akses ke ribuan bank soal HOTS terupdate, simulasi CAT sistem BKN, dan e-book materi lengkap.</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem">
+          <!-- CARD FREE -->
+          <div id="cardPlanFree" style="border:1.5px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;transition:var(--transition)">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+                <h3 style="font-size:1.1rem;font-weight:800;color:var(--gray-800)">Paket Gratis</h3>
+                <span class="badge badge-gray">GRATIS</span>
+              </div>
+              <div style="font-size:1.75rem;font-weight:800;color:var(--gray-900);margin-bottom:1rem">
+                Rp0 <span style="font-size:0.8rem;font-weight:400;color:var(--gray-500)">/ selamanya</span>
+              </div>
+              <ul style="list-style:none;padding:0;margin:0 0 1.5rem 0;display:flex;flex-direction:column;gap:0.6rem;font-size:0.82rem;color:var(--gray-600)">
+                <li>✅ <strong>Hanya Akses Try Out 30 Soal</strong> (TIU, TWK, TKP)</li>
+                <li style="color:var(--gray-400)">❌ Tanpa Akses E-Book (Terkunci)</li>
+                <li style="color:var(--gray-400)">❌ Tanpa Program 30 Hari Khatam Soal</li>
+                <li style="color:var(--gray-400)">❌ Tanpa Pembahasan Step-by-Step</li>
+                <li style="color:var(--gray-400)">❌ Tanpa Simulasi Penuh 100 Soal BKN</li>
+              </ul>
+            </div>
+            <button id="btnPlanFree" class="btn btn-secondary btn-block" disabled>Paket Anda</button>
+          </div>
+
+          <!-- CARD PRO -->
+          <div id="cardPlanPro" style="border:2px solid var(--primary);border-radius:var(--radius-lg);padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;background:var(--primary-50,#F0FDF4);position:relative">
+            <div style="position:absolute;top:-10px;right:20px;background:var(--primary);color:white;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:20px">
+              TERPOPULER
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+                <h3 style="font-size:1.1rem;font-weight:800;color:var(--primary-dark)">Paket Pro SKD</h3>
+                <span class="badge badge-primary">PRO</span>
+              </div>
+              <div style="font-size:1.75rem;font-weight:800;color:var(--gray-900);margin-bottom:1rem">
+                Rp99.000 <span style="font-size:0.8rem;font-weight:400;color:var(--gray-500)">/ 6 bulan</span>
+              </div>
+              <ul style="list-style:none;padding:0;margin:0 0 1.5rem 0;display:flex;flex-direction:column;gap:0.6rem;font-size:0.82rem;color:var(--gray-700)">
+                <li>✅ Akses SEMUA 20 bentuk soal TIU</li>
+                <li>✅ Bank Soal TWK (104 Soal) & TKP HOTS</li>
+                <li>✅ Try Out Tanpa Batas + Skor Realtime BKN</li>
+                <li>✅ Program 30 Hari Khatam Soal SKD</li>
+                <li>✅ Download Seluruh E-Book SiapLulus</li>
+              </ul>
+            </div>
+            <button id="btnPlanPro" onclick="location.href='bayar.html'" class="btn btn-primary btn-block">
+              💳 Bayar via QRIS / GoPay / Bank (Rp99.000)
+            </button>
+          </div>
+
+          <!-- CARD PREMIUM -->
+          <div id="cardPlanPremium" style="border:1.5px solid var(--accent);border-radius:var(--radius-lg);padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;background:#FFFBEB">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+                <h3 style="font-size:1.1rem;font-weight:800;color:#B45309">Paket Premium VIP</h3>
+                <span class="badge badge-warning">VIP</span>
+              </div>
+              <div style="font-size:1.75rem;font-weight:800;color:var(--gray-900);margin-bottom:1rem">
+                Rp179.000 <span style="font-size:0.8rem;font-weight:400;color:var(--gray-500)">/ 1 tahun</span>
+              </div>
+              <ul style="list-style:none;padding:0;margin:0 0 1.5rem 0;display:flex;flex-direction:column;gap:0.6rem;font-size:0.82rem;color:var(--gray-700)">
+                <li>✅ Seluruh fitur Paket Pro (1 Tahun)</li>
+                <li>✅ Simulasi SKB (Kemenkumham, Kejaksaan, dsb)</li>
+                <li>✅ Paket Khusus Kedinasan, TNI, & POLRI</li>
+                <li>✅ Grup Diskusi Mentoring Eksklusif WhatsApp</li>
+                <li>✅ Update Soal HOTS Terbaru 2026/2027</li>
+              </ul>
+            </div>
+            <button id="btnPlanPremium" onclick="location.href='bayar.html'" class="btn btn-block" style="background:var(--accent);color:white">
+              💳 Bayar via QRIS / GoPay / Bank
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIWAYAT TRANSAKSI / AKTIVITAS -->
+      <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.5rem;box-shadow:var(--shadow-sm)">
+        <h3 style="font-size:1rem;font-weight:800;color:var(--gray-900);margin-bottom:1rem">
+          📋 Riwayat Aktivitas & Langganan
+        </h3>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Aktivitas</th>
+                <th>Paket / Ujian</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="activityTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+let currentUser = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Check auth
+  currentUser = auth.getUser();
+  if (!currentUser) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  renderProfileData();
+  renderPlanState();
+  renderActivityHistory();
+});
+
+function renderProfileData() {
+  const u = currentUser;
+  const initial = (u.name || 'U').charAt(0).toUpperCase();
+
+  document.getElementById('profileBigAvatar').textContent = initial;
+  document.getElementById('profileName').textContent = u.name;
+  document.getElementById('profileEmail').textContent = u.email;
+  document.getElementById('profileTarget').textContent = u.target || 'CPNS';
+  document.getElementById('profileJoinDate').textContent = u.created_at || u.joinDate || '2026';
+  
+  // Expiry date
+  const expVal = u.plan_expiry || u.expiry;
+  const expStr = expVal ? `Aktif (s.d. ${expVal})` : (u.plan === 'free' ? 'Aktif Selamanya (Free)' : 'Aktif');
+  document.getElementById('profileExpiry').textContent = expStr;
+
+  // Badge
+  const planBadges = {
+    free: '<span class="badge badge-gray">GRATIS</span>',
+    pro: '<span class="badge badge-primary">PRO</span>',
+    premium: '<span class="badge badge-warning">PREMIUM VIP</span>'
+  };
+  document.getElementById('profilePlanBadge').innerHTML = planBadges[u.plan] || planBadges.free;
+  document.getElementById('topbarPlanBadge').textContent = (u.plan || 'free').toUpperCase();
+
+  // Populate form fields
+  document.getElementById('inputName').value = u.name || '';
+  document.getElementById('inputEmail').value = u.email || '';
+  document.getElementById('inputPhone').value = u.phone || '';
+  document.getElementById('inputOrigin').value = u.origin || '';
+  if (u.target) {
+    document.getElementById('selectTarget').value = u.target;
+  }
+}
+
+function renderPlanState() {
+  const plan = currentUser.plan || 'free';
+  const btnFree = document.getElementById('btnPlanFree');
+  const btnPro = document.getElementById('btnPlanPro');
+  const btnPrem = document.getElementById('btnPlanPremium');
+
+  if (plan === 'free') {
+    btnFree.disabled = true;
+    btnFree.textContent = 'Paket Aktif Saat Ini';
+    btnPro.disabled = false;
+    btnPro.textContent = '💳 Bayar & Upgrade ke Pro (Rp99.000)';
+    btnPro.onclick = () => location.href = 'bayar.html';
+    btnPrem.disabled = false;
+    btnPrem.textContent = '👑 Bayar & Upgrade ke VIP';
+    btnPrem.onclick = () => location.href = 'bayar.html';
+  } else if (plan === 'pro') {
+    btnFree.disabled = true;
+    btnFree.textContent = 'Gratis';
+    btnPro.disabled = true;
+    btnPro.textContent = '✅ Paket Pro Aktif';
+    btnPro.onclick = null;
+    btnPrem.disabled = false;
+    btnPrem.textContent = '👑 Upgrade ke VIP';
+    btnPrem.onclick = () => location.href = 'bayar.html';
+  } else if (plan === 'premium') {
+    btnFree.disabled = true;
+    btnFree.textContent = 'Gratis';
+    btnPro.disabled = true;
+    btnPro.textContent = 'Paket Pro';
+    btnPro.onclick = null;
+    btnPrem.disabled = true;
+    btnPrem.textContent = '👑 Paket Aktif Tertinggi (VIP)';
+    btnPrem.onclick = null;
+  }
+}
+
+function saveProfile(e) {
+  e.preventDefault();
+  const newName = document.getElementById('inputName').value.trim();
+  const newPhone = document.getElementById('inputPhone').value.trim();
+  const newTarget = document.getElementById('selectTarget').value;
+  const newOrigin = document.getElementById('inputOrigin').value.trim();
+
+  if (!newName) {
+    showToast('Nama lengkap tidak boleh kosong', 'danger');
+    return;
+  }
+
+  // Update object
+  currentUser.name = newName;
+  currentUser.phone = newPhone;
+  currentUser.target = newTarget;
+  currentUser.origin = newOrigin;
+
+  // Persist user
+  auth.setUser(currentUser);
+
+  // Update in global users list
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === currentUser.id || u.email === currentUser.email);
+  if (idx !== -1) {
+    users[idx].name = newName;
+    users[idx].phone = newPhone;
+    users[idx].target = newTarget;
+    users[idx].origin = newOrigin;
+    saveUsers(users);
+  }
+
+  // Refresh
+  renderProfileData();
+  showToast('Profil Anda berhasil diperbarui!', 'success');
+}
+
+function changePassword(e) {
+  e.preventDefault();
+  const oldPass = document.getElementById('inputOldPass').value;
+  const newPass = document.getElementById('inputNewPass').value;
+  const confirmPass = document.getElementById('inputConfirmPass').value;
+
+  if (newPass.length < 6) {
+    showToast('Kata sandi baru minimal 6 karakter', 'warning');
+    return;
+  }
+  if (newPass !== confirmPass) {
+    showToast('Konfirmasi kata sandi baru tidak cocok', 'danger');
+    return;
+  }
+
+  // Update in users
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === currentUser.id || u.email === currentUser.email);
+  if (idx !== -1) {
+    users[idx].password = newPass;
+    saveUsers(users);
+  }
+
+  document.getElementById('passwordForm').reset();
+  showToast('Kata sandi berhasil diubah!', 'success');
+}
+
+function activatePlan(planKey, planTitle, days) {
+  const expDate = new Date();
+  expDate.setDate(expDate.getDate() + days);
+  const expString = expDate.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+
+  currentUser.plan = planKey;
+  currentUser.plan_expiry = expString;
+  auth.setUser(currentUser);
+
+  // Update in users list
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === currentUser.id || u.email === currentUser.email);
+  if (idx !== -1) {
+    users[idx].plan = planKey;
+    users[idx].plan_expiry = expString;
+    saveUsers(users);
+  }
+
+  // Log activity
+  const acts = storage.get('user_activity_' + currentUser.id) || [];
+  acts.unshift({
+    date: new Date().toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }),
+    type: 'Upgrade Paket',
+    detail: `${planTitle} (${days} Hari)`,
+    status: 'Sukses'
+  });
+  storage.set('user_activity_' + currentUser.id, acts);
+
+  renderProfileData();
+  renderPlanState();
+  renderActivityHistory();
+  showToast(`🎉 Selamat! Anda telah berhasil mengaktifkan ${planTitle}. Masa aktif sampai ${expString}`, 'success');
+}
+
+function renderActivityHistory() {
+  const tbody = document.getElementById('activityTableBody');
+  const acts = storage.get('user_activity_' + currentUser.id) || [
+    { date: '10 Jan 2026, 09:30', type: 'Registrasi Akun', detail: 'Target ' + (currentUser.target || 'CPNS'), status: 'Selesai' },
+    { date: '11 Jan 2026, 14:15', type: 'Try Out TIU', detail: 'Deret Angka & Huruf (Skor 85)', status: 'Lulus' },
+    { date: '12 Jan 2026, 10:00', type: 'Download E-Book', detail: 'Panduan HOTS TIU 2026', status: 'Selesai' }
+  ];
+
+  tbody.innerHTML = acts.map(a => `
+    <tr>
+      <td style="font-size:0.8rem;color:var(--gray-500)">${a.date}</td>
+      <td style="font-weight:600;font-size:0.85rem">${a.type}</td>
+      <td style="font-size:0.85rem">${a.detail}</td>
+      <td><span class="badge ${a.status==='Lulus'||a.status==='Sukses'||a.status==='Selesai'?'badge-success':'badge-gray'}">${a.status}</span></td>
+    </tr>
+  `).join('');
+}
+</script>
+</body>
+</html>

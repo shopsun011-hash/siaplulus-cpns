@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelola Soal – Admin SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <style>
+    .admin-sidebar .sidebar-link.active,.admin-sidebar .sidebar-link:hover{background:rgba(255,255,255,0.1);color:white}
+    .admin-sidebar .sidebar-link{color:rgba(255,255,255,0.7)}.admin-sidebar .sidebar-section-title{color:rgba(255,255,255,0.4)}
+    .admin-sidebar{background:var(--gray-900);border-color:rgba(255,255,255,0.1)}.admin-sidebar .sidebar-logo,.admin-sidebar .sidebar-footer{border-color:rgba(255,255,255,0.1)}
+    .admin-sidebar .sidebar-user-info .name{color:rgba(255,255,255,0.9)}.admin-sidebar .navbar-name{color:white}
+    textarea.form-control { resize: vertical; min-height: 80px; }
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar admin-sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="navbar-logo">S</div><div><span class="navbar-name">Siap<span>Lulus</span></span><div style="font-size:0.65rem;color:rgba(255,255,255,0.4);font-weight:700;letter-spacing:0.08em">ADMIN</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section"><div class="sidebar-section-title">Dashboard</div><a href="dashboard.html" class="sidebar-link"><span class="icon">📊</span> Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-title">Manajemen</div>
+        <a href="users.html" class="sidebar-link"><span class="icon">👥</span> Kelola Pengguna</a>
+        <a href="soal.html" class="sidebar-link active"><span class="icon">📝</span> Kelola Soal</a>
+        <a href="ebook-admin.html" class="sidebar-link"><span class="icon">📚</span> Kelola E-Book</a>
+      </div>
+      <div class="sidebar-section"><div class="sidebar-section-title">Akun</div><a href="../../index.html" class="sidebar-link"><span class="icon">🌐</span> Website</a><a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a></div>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user" id="sidebarUser"></div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">📝 Kelola Soal</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="openModal('addSoalModal')">➕ Tambah Soal</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- OVERVIEW STATS -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:1.5rem">
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-card-icon" style="background:var(--primary-light)">📐</div></div>
+          <div class="stat-card-num">1.050+</div>
+          <div class="stat-card-label">Soal TIU (20 Jenis)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-card-icon" style="background:#ECFDF5">🏛️</div></div>
+          <div class="stat-card-num">480+</div>
+          <div class="stat-card-label">Soal TWK (8 Materi)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top"><div class="stat-card-icon" style="background:#FEF3C7">🧠</div></div>
+          <div class="stat-card-num">360+</div>
+          <div class="stat-card-label">Soal TKP (6 Materi)</div>
+        </div>
+      </div>
+
+      <!-- FILTER -->
+      <div style="display:flex;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
+        <select id="catFilter" class="form-control" style="width:auto" onchange="filterSoal()">
+          <option value="">Semua Kategori</option>
+          <option value="tiu">TIU</option>
+          <option value="twk">TWK</option>
+          <option value="tkp">TKP</option>
+        </select>
+        <select id="subtypeFilter" class="form-control" style="width:auto" onchange="filterSoal()">
+          <option value="">Semua Jenis</option>
+        </select>
+        <input type="text" id="soalSearch" class="form-control" style="flex:1;min-width:200px" placeholder="Cari soal..." oninput="filterSoal()" />
+      </div>
+
+      <!-- TABLE -->
+      <div class="table-wrapper">
+        <div class="table-header">
+          <span class="table-title" id="soalTableTitle">Bank Soal</span>
+          <button onclick="exportSoal()" class="btn btn-secondary btn-sm">⬇️ Export</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Soal</th><th>Kategori</th><th>Jenis</th><th>Tingkat</th><th>Jawaban</th><th>Aksi</th></tr></thead>
+          <tbody id="soalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SOAL MODAL -->
+<div class="modal-overlay" id="addSoalModal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <h3 class="modal-title">➕ Tambah Soal Baru</h3>
+      <button class="modal-close" onclick="closeModal('addSoalModal')">✕</button>
+    </div>
+    <form id="addSoalForm">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Kategori *</label>
+          <select class="form-control" id="soalCat" onchange="updateSubtypeOpts('soalCat','soalSubtype')" required>
+            <option value="">Pilih...</option>
+            <option value="tiu">TIU</option>
+            <option value="twk">TWK</option>
+            <option value="tkp">TKP</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jenis Soal *</label>
+          <select class="form-control" id="soalSubtype" required>
+            <option value="">Pilih kategori dulu</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tingkat Kesulitan</label>
+        <select class="form-control" id="soalLevel">
+          <option value="mudah">Mudah</option>
+          <option value="sedang" selected>Sedang</option>
+          <option value="sulit">Sulit</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Teks Soal *</label>
+        <textarea class="form-control" id="soalText" placeholder="Tulis soal di sini..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pilihan Jawaban (pisahkan dengan Enter, gunakan '|' untuk pilihan berbentuk kolom) *</label>
+        <textarea class="form-control" id="soalOptions" placeholder="A. Kolom I | Kolom II (contoh: Nilai X = 36 | Nilai Y = 24)&#10;B. Kolom I | Kolom II&#10;C. Kolom I | Kolom II&#10;D. Kolom I | Kolom II&#10;E. Kolom I | Kolom II" style="min-height:110px" required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jawaban Benar (index: 0=A, 1=B, 2=C, ...) *</label>
+        <select class="form-control" id="soalCorrect" required>
+          <option value="0">A</option><option value="1">B</option><option value="2">C</option>
+          <option value="3">D</option><option value="4">E</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pembahasan Step-by-Step (pisahkan dengan ; )</label>
+        <textarea class="form-control" id="soalSteps" placeholder="Langkah 1: Analisis pola;Langkah 2: Hitung;Langkah 3: Jawaban"></textarea>
+      </div>
+      <div style="display:flex;gap:0.75rem">
+        <button type="submit" class="btn btn-primary" style="flex:1">Simpan Soal</button>
+        <button type="button" onclick="closeModal('addSoalModal')" class="btn btn-ghost">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="../../js/main.js"></script>
+<script src="../../js/questions.js"></script>
+<script>
+const SUBTYPE_OPTS = {
+  tiu: ['tiu_deret','tiu_suku','tiu_analogi_kotak','tiu_analogi_angka','tiu_hitung_cepat','tiu_numerik','tiu_pecahan','tiu_cerita','tiu_xy','tiu_perbandingan','tiu_kecukupan','tiu_argumen','tiu_silogisme','tiu_analisis','tiu_penalaran','tiu_optimasi','tiu_analogi_verbal','tiu_figural'],
+  twk: ['twk_nasionalisme','twk_integritas','twk_bela_negara','twk_pilar','twk_pancasila','twk_uud','twk_bahasa','twk_sejarah'],
+  tkp: ['tkp_pelayanan','tkp_sosial','tkp_teknologi','tkp_profesional','tkp_anti_radikalisme','tkp_jejaring'],
+};
+const SUBTYPE_LABELS = {
+  tiu_deret:'Deret Angka & Huruf',tiu_suku:'Suku ke-n',tiu_analogi_kotak:'Analogi Angka Kotak',
+  tiu_analogi_angka:'Analogi Angka',tiu_hitung_cepat:'Hitung Cepat',tiu_numerik:'Hitungan Numerik',
+  tiu_pecahan:'Pecahan & Desimal',tiu_cerita:'Soal Cerita',tiu_xy:'Hubungan X & Y',
+  tiu_perbandingan:'Perbandingan Kuantitatif',tiu_kecukupan:'Kecukupan Data',tiu_argumen:'Argumen & Logika',
+  tiu_silogisme:'Silogisme',tiu_analisis:'Analisis Pernyataan',tiu_penalaran:'Penalaran Analitis',
+  tiu_optimasi:'Optimasi Biaya',tiu_analogi_verbal:'Analogi Verbal',tiu_figural:'Figural',
+  twk_nasionalisme:'Nasionalisme',twk_integritas:'Integritas',twk_bela_negara:'Bela Negara',
+  twk_pilar:'Pilar Kebangsaan',twk_pancasila:'Pancasila',twk_uud:'UUD 1945',twk_bahasa:'Bahasa Indonesia',twk_sejarah:'Sejarah Perjuangan',
+  tkp_pelayanan:'Pelayanan Publik',tkp_sosial:'Sosial Budaya',tkp_teknologi:'Teknologi Informasi (TIK)',
+  tkp_profesional:'Profesionalisme',tkp_anti_radikalisme:'Anti-Radikalisme',tkp_jejaring:'Jejaring Kerja',
+};
+
+let soalData = storage.get('admin_soal');
+if (!soalData || soalData.length === 0) {
+  soalData = [];
+  if (window.QUESTION_BANK) {
+    // Populate from real question bank
+    (window.QUESTION_BANK.tiu || []).forEach(q => {
+      soalData.push({
+        id: q.id,
+        text: q.text,
+        cat: 'tiu',
+        subtype: 'tiu_' + (q.subCategory || 'deret').replace('-', '_'),
+        options: q.options,
+        correct: q.correct,
+        level: q.difficulty ? q.difficulty.toLowerCase() : 'sedang',
+        steps: q.steps || []
+      });
+    });
+    (window.QUESTION_BANK.twk || []).forEach(q => {
+      soalData.push({
+        id: q.id,
+        text: q.text,
+        cat: 'twk',
+        subtype: 'twk_' + (q.subCategory || 'pilar').replace('-', '_'),
+        options: q.options,
+        correct: q.correct,
+        level: q.difficulty ? q.difficulty.toLowerCase() : 'sedang',
+        steps: q.steps || []
+      });
+    });
+    (window.QUESTION_BANK.tkp || []).forEach(q => {
+      soalData.push({
+        id: q.id,
+        text: q.text,
+        cat: 'tkp',
+        subtype: 'tkp_' + (q.subCategory || 'pelayanan').replace('-', '_'),
+        options: q.options,
+        correct: q.correct,
+        level: 'hots',
+        steps: [q.explanation || 'Pembahasan nilai ASN standar']
+      });
+    });
+  }
+  storage.set('admin_soal', soalData);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!auth.requireAdmin()) return;
+  const admin = auth.getUser();
+  document.getElementById('sidebarUser').innerHTML = `<div class="sidebar-user-avatar">${admin.name.charAt(0)}</div><div class="sidebar-user-info"><div class="name">${admin.name}</div><div class="role">Administrator</div></div>`;
+  renderSoal(soalData);
+});
+
+function updateSubtypeOpts(catSel, subSel) {
+  const cat = document.getElementById(catSel).value;
+  const sel = document.getElementById(subSel);
+  sel.innerHTML = cat ? SUBTYPE_OPTS[cat].map(id => `<option value="${id}">${SUBTYPE_LABELS[id]||id}</option>`).join('') : '<option>Pilih kategori dulu</option>';
+}
+
+function filterSoal() {
+  const cat = document.getElementById('catFilter').value;
+  const sub = document.getElementById('subtypeFilter').value;
+  const q = document.getElementById('soalSearch').value.toLowerCase();
+  const filtered = soalData.filter(s => (!cat || s.cat === cat) && (!sub || s.subtype === sub) && (!q || s.text.toLowerCase().includes(q)));
+  document.getElementById('soalTableTitle').textContent = `${filtered.length} Soal Ditemukan`;
+  renderSoal(filtered);
+}
+
+function renderSoal(list) {
+  if (list.length === 0) {
+    document.getElementById('soalBody').innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--gray-400)">📝 Belum ada soal. Tambah soal pertama!</td></tr>`;
+    return;
+  }
+  const catBadge = { tiu:'badge-primary', twk:'badge-success', tkp:'badge-warning' };
+  document.getElementById('soalBody').innerHTML = list.map((s, i) => `
+    <tr>
+      <td style="font-size:0.8rem;color:var(--gray-400)">${i+1}</td>
+      <td style="max-width:300px;font-size:0.85rem">${s.text.substring(0,80)}${s.text.length>80?'...':''}</td>
+      <td><span class="badge ${catBadge[s.cat]||'badge-gray'}">${s.cat.toUpperCase()}</span></td>
+      <td style="font-size:0.82rem;color:var(--gray-600)">${SUBTYPE_LABELS[s.subtype]||s.subtype}</td>
+      <td><span class="badge ${s.level==='sulit'?'badge-danger':s.level==='mudah'?'badge-success':'badge-gray'}">${s.level||'sedang'}</span></td>
+      <td style="font-weight:700;color:var(--success)">${String.fromCharCode(65+s.correct)}</td>
+      <td>
+        <div class="action-btns">
+          <button onclick="deleteSoal(${i})" class="btn btn-danger btn-sm">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+document.getElementById('addSoalForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = document.getElementById('soalText').value.trim();
+  const optRaw = document.getElementById('soalOptions').value;
+  const options = optRaw.split('\n').map(o => o.replace(/^[A-Ea-e][.)]\s*/, '').trim()).filter(Boolean);
+  if (options.length < 2) { showToast('Minimal 2 pilihan jawaban!', 'error'); return; }
+  const stepsRaw = document.getElementById('soalSteps').value;
+  const steps = stepsRaw ? stepsRaw.split(';').map(s => s.trim()).filter(Boolean) : [];
+  const newSoal = {
+    id: Date.now(), text, cat: document.getElementById('soalCat').value,
+    subtype: document.getElementById('soalSubtype').value, options,
+    correct: parseInt(document.getElementById('soalCorrect').value),
+    level: document.getElementById('soalLevel').value, steps, points: 5,
+  };
+  soalData.push(newSoal);
+  storage.set('admin_soal', soalData);
+  // Also add to question bank
+  const qKey = 'questions_' + newSoal.subtype;
+  const existing = storage.get(qKey, []);
+  existing.push(newSoal);
+  storage.set(qKey, existing);
+  closeModal('addSoalModal');
+  renderSoal(soalData);
+  document.getElementById('addSoalForm').reset();
+  showToast('Soal berhasil ditambahkan!', 'success');
+});
+
+function deleteSoal(idx) {
+  if (!confirm('Hapus soal ini?')) return;
+  soalData.splice(idx, 1);
+  storage.set('admin_soal', soalData);
+  renderSoal(soalData);
+  showToast('Soal dihapus.', 'success');
+}
+
+function exportSoal() {
+  const rows = [['ID','Kategori','Jenis','Level','Soal','JawabanBenar']];
+  soalData.forEach(s => rows.push([s.id, s.cat.toUpperCase(), SUBTYPE_LABELS[s.subtype]||s.subtype, s.level, s.text, String.fromCharCode(65+s.correct)]));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'siaplulus-soal-' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  showToast('Soal berhasil diekspor!', 'success');
+}
+</script>
+</body>
+</html>

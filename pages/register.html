@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar – SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card" style="max-width:500px">
+    <div class="auth-logo">
+      <a href="../index.html" style="display:inline-flex;align-items:center;gap:0.5rem;text-decoration:none">
+        <div class="navbar-logo" style="width:40px;height:40px;font-size:1.3rem">S</div>
+        <span class="navbar-name">Siap<span>Lulus</span></span>
+      </a>
+    </div>
+    <h1 class="auth-title">Buat Akun Gratis 🎯</h1>
+    <p class="auth-subtitle">Bergabung bersama 12.400+ pejuang ASN Indonesia</p>
+
+    <div id="alertBox"></div>
+
+    <form id="regForm">
+      <div class="form-group">
+        <label class="form-label">Nama Lengkap</label>
+        <input type="text" class="form-control" id="regName" placeholder="Nama lengkap kamu" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" id="regEmail" placeholder="email@contoh.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">No. HP / WhatsApp</label>
+        <input type="tel" class="form-control" id="regPhone" placeholder="08xx-xxxx-xxxx" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target Ujian</label>
+        <select class="form-control" id="regTarget">
+          <option value="">Pilih target ujian...</option>
+          <option value="cpns">CPNS</option>
+          <option value="tni">TNI</option>
+          <option value="polri">POLRI</option>
+          <option value="kedinasan">Sekolah Kedinasan (STAN/IPDN/dll)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div style="position:relative">
+          <input type="password" class="form-control" id="regPassword" placeholder="Min. 6 karakter" required minlength="6" />
+          <button type="button" onclick="togglePwd('regPassword')" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;font-size:1.1rem;color:var(--gray-400)">👁</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Konfirmasi Password</label>
+        <input type="password" class="form-control" id="regPassword2" placeholder="Ulangi password" required />
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.5rem;margin-bottom:1.25rem">
+        <input type="checkbox" id="agree" style="width:16px;height:16px;accent-color:var(--primary);margin-top:3px;flex-shrink:0" required />
+        <label for="agree" style="font-size:0.82rem;color:var(--gray-600);cursor:pointer;line-height:1.5">
+          Saya setuju dengan <a href="#" style="color:var(--primary)">Syarat & Ketentuan</a> dan <a href="#" style="color:var(--primary)">Kebijakan Privasi</a> SiapLulus.
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">🚀 Daftar Gratis Sekarang</button>
+    </form>
+
+    <p style="text-align:center;font-size:0.88rem;color:var(--gray-500);margin-top:1.25rem">
+      Sudah punya akun? <a href="login.html" style="color:var(--primary);font-weight:600">Masuk di sini</a>
+    </p>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+function togglePwd(id) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+function showAlert(msg, type='danger') {
+  const box = document.getElementById('alertBox');
+  box.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+document.getElementById('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const pwd = document.getElementById('regPassword').value;
+  const pwd2 = document.getElementById('regPassword2').value;
+  const phone = document.getElementById('regPhone').value.trim();
+  const target = document.getElementById('regTarget').value;
+  const btn = document.getElementById('submitBtn');
+
+  if (pwd !== pwd2) { showAlert('❌ Password tidak cocok!'); return; }
+  if (pwd.length < 6) { showAlert('❌ Password minimal 6 karakter!'); return; }
+
+  btn.disabled = true; btn.textContent = 'Memproses...';
+
+  try {
+    let newUser;
+    if (api.isOnline()) {
+      const data = await api.post('/api/auth/register', { name, email, password: pwd, phone, target });
+      api.setToken(data.token);
+      newUser = data.user;
+    } else {
+      const users = getUsers();
+      if (users.find(u => u.email.toLowerCase() === email)) {
+        throw new Error('Email sudah terdaftar. Silakan masuk.');
+      }
+      newUser = {
+        id: Date.now(), name, email,
+        password: pwd, role: 'user', plan: 'free',
+        active: true, phone,
+        target, joinDate: new Date().toISOString().split('T')[0]
+      };
+      users.push(newUser);
+      saveUsers(users);
+    }
+
+    auth.setUser(newUser);
+    showToast('Akun berhasil dibuat! Selamat datang, ' + name.split(' ')[0], 'success');
+    setTimeout(() => window.location.href = 'dashboard.html', 700);
+  } catch (err) {
+    showAlert('❌ ' + err.message);
+    btn.disabled = false; btn.textContent = '🚀 Daftar Gratis Sekarang';
+  }
+});
+</script>
+</body>
+</html>

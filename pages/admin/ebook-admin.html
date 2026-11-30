@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelola E-Book – Admin SiapLulus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <style>
+    .admin-sidebar { background: #0F172A; }
+    .admin-sidebar .sidebar-section-title { color: rgba(255,255,255,0.4); }
+    .admin-sidebar .sidebar-link { color: rgba(255,255,255,0.7); }
+    .admin-sidebar .sidebar-link:hover, .admin-sidebar .sidebar-link.active { background: rgba(255,255,255,0.1); color: white; }
+    .admin-sidebar .sidebar-logo { border-color: rgba(255,255,255,0.1); }
+    .admin-sidebar .sidebar-footer { border-color: rgba(255,255,255,0.1); }
+    .admin-sidebar .navbar-name { color: white; }
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ADMIN SIDEBAR -->
+  <aside class="sidebar admin-sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="navbar-logo">S</div>
+      <div>
+        <span class="navbar-name">Siap<span>Lulus</span></span>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.4);font-weight:700;letter-spacing:0.08em">ADMINISTRATOR</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Dashboard</div>
+        <a href="dashboard.html" class="sidebar-link"><span class="icon">📊</span> Overview</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Manajemen</div>
+        <a href="users.html" class="sidebar-link"><span class="icon">👥</span> Kelola Pengguna</a>
+        <a href="soal.html" class="sidebar-link"><span class="icon">📝</span> Kelola Soal</a>
+        <a href="ebook-admin.html" class="sidebar-link active"><span class="icon">📚</span> Kelola E-Book</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Laporan</div>
+        <a href="laporan.html" class="sidebar-link"><span class="icon">📈</span> Laporan & Analitik</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Akses Cepat</div>
+        <a href="../dashboard.html" class="sidebar-link" target="_blank"><span class="icon">🌐</span> Portal Siswa ↗</a>
+        <a href="../../index.html" class="sidebar-link" target="_blank"><span class="icon">🏠</span> Landing Page ↗</a>
+        <a href="#" class="sidebar-link" onclick="auth.logout()"><span class="icon">🚪</span> Keluar</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" style="background:#EF4444">A</div>
+        <div class="sidebar-user-info">
+          <div class="name" style="color:white">Admin SiapLulus</div>
+          <div class="role" style="color:rgba(255,255,255,0.5)">Super Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="topbar-icon-btn" id="sidebarToggle">☰</button>
+        <span class="topbar-title">📚 Manajemen Modul & E-Book</span>
+      </div>
+      <div class="topbar-actions">
+        <button onclick="openAddEbookModal()" class="btn btn-primary btn-sm">➕ Tambah E-Book Baru</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- STATS -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem">
+        <div class="card" style="padding:1.25rem">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--gray-500);margin-bottom:0.3rem">TOTAL E-BOOK</div>
+          <div id="statTotalEbooks" style="font-size:1.75rem;font-weight:800;color:var(--gray-900)">12</div>
+          <div style="font-size:0.75rem;color:var(--primary);margin-top:0.25rem">Aktif di katalog siswa</div>
+        </div>
+        <div class="card" style="padding:1.25rem">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--gray-500);margin-bottom:0.3rem">TOTAL DOWNLOAD</div>
+          <div id="statTotalDownloads" style="font-size:1.75rem;font-weight:800;color:var(--success)">42.500+</div>
+          <div style="font-size:0.75rem;color:var(--gray-500);margin-top:0.25rem">Oleh seluruh siswa</div>
+        </div>
+        <div class="card" style="padding:1.25rem">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--gray-500);margin-bottom:0.3rem">E-BOOK GRATIS</div>
+          <div id="statFreeEbooks" style="font-size:1.75rem;font-weight:800;color:var(--gray-700)">4</div>
+          <div style="font-size:0.75rem;color:var(--gray-500);margin-top:0.25rem">Lead magnet pendaftar baru</div>
+        </div>
+        <div class="card" style="padding:1.25rem">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--gray-500);margin-bottom:0.3rem">E-BOOK PRO & VIP</div>
+          <div id="statPremiumEbooks" style="font-size:1.75rem;font-weight:800;color:var(--accent)">8</div>
+          <div style="font-size:0.75rem;color:var(--success);margin-top:0.25rem">Khusus member berbayar</div>
+        </div>
+      </div>
+
+      <!-- FILTER & SEARCH -->
+      <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.25rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm);display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between">
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;flex:1;min-width:280px">
+          <input type="text" id="searchEbook" placeholder="Cari judul atau materi e-book..." class="form-input" style="max-width:300px" oninput="filterEbooksAdmin()" />
+          <select id="filterCat" class="form-select" style="max-width:180px" onchange="filterEbooksAdmin()">
+            <option value="">Semua Kategori</option>
+            <option value="tiu">TIU (20 Bentuk)</option>
+            <option value="twk">TWK</option>
+            <option value="tkp">TKP</option>
+            <option value="cpns">Simulasi CPNS</option>
+            <option value="kedinasan">Kedinasan (STAN/IPDN)</option>
+            <option value="tni">TNI</option>
+            <option value="polri">POLRI</option>
+          </select>
+          <select id="filterPlan" class="form-select" style="max-width:160px" onchange="filterEbooksAdmin()">
+            <option value="">Semua Akses</option>
+            <option value="free">Gratis (Free)</option>
+            <option value="pro">Paket Pro</option>
+            <option value="premium">Premium VIP</option>
+          </select>
+        </div>
+        <div>
+          <button onclick="resetDefaultEbooks()" class="btn btn-secondary btn-sm" title="Kembalikan data e-book bawaan jika terhapus">
+            🔄 Reset Data Bawaan
+          </button>
+        </div>
+      </div>
+
+      <!-- EBOOKS TABLE -->
+      <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.25rem;box-shadow:var(--shadow-sm)">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:40px">#</th>
+                <th>Judul & Deskripsi</th>
+                <th>Kategori</th>
+                <th>Akses Min.</th>
+                <th>Halaman / Ukuran</th>
+                <th>Total Unduhan</th>
+                <th>Tahun</th>
+                <th style="text-align:right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ebookTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH / EDIT E-BOOK -->
+<div class="modal-overlay" id="ebookModal">
+  <div class="modal" style="max-width:550px">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalEbookTitle">Tambah E-Book Baru</h3>
+      <button class="modal-close" onclick="closeModal('ebookModal')">✕</button>
+    </div>
+    <form id="ebookForm" onsubmit="saveEbook(event)">
+      <input type="hidden" id="editEbookId" />
+      <div class="form-group">
+        <label class="form-label">Judul E-Book</label>
+        <input type="text" id="ebookTitle" class="form-input" placeholder="Contoh: Modul Sakti HOTS TIU 2026" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deskripsi Singkat</label>
+        <textarea id="ebookDesc" class="form-textarea" rows="2" placeholder="Jelaskan isi pokok buku..." required></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <select id="ebookCat" class="form-select" required>
+            <option value="tiu">TIU (Tes Inteligensia Umum)</option>
+            <option value="twk">TWK (Tes Wawasan Kebangsaan)</option>
+            <option value="tkp">TKP (Tes Karakteristik Pribadi)</option>
+            <option value="cpns">Simulasi CAT CPNS</option>
+            <option value="kedinasan">Sekolah Kedinasan</option>
+            <option value="tni">TNI (AD/AL/AU)</option>
+            <option value="polri">POLRI (Akpol/Bintara)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Syarat Minimal Paket</label>
+          <select id="ebookPlan" class="form-select" required>
+            <option value="free">Gratis (Semua Akun)</option>
+            <option value="pro">Paket Pro & VIP</option>
+            <option value="premium">Hanya Paket Premium VIP</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Jml Halaman</label>
+          <input type="number" id="ebookPages" class="form-input" placeholder="250" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ukuran File</label>
+          <input type="text" id="ebookSize" class="form-input" placeholder="10.5 MB" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ikon Emoji</label>
+          <input type="text" id="ebookEmoji" class="form-input" placeholder="📐" maxlength="4" value="📚" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tautan File PDF (Download URL)</label>
+        <input type="text" id="ebookUrl" class="form-input" placeholder="https://drive.google.com/... atau /assets/pdf/..." value="#" />
+        <small style="color:var(--gray-500);font-size:0.75rem">Siswa akan diarahkan ke link ini saat klik download.</small>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.5rem">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('ebookModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan E-Book</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="../../js/main.js"></script>
+<script>
+const DEFAULT_EBOOKS = [
+  { id:1, title:'Panduan Lengkap TIU CPNS (20 Bentuk)', desc:'1.050+ soal TIU dengan 20 bentuk soal, pembahasan lengkap step-by-step dari level mudah hingga sulit.', emoji:'📐', bg:'#EFF6FF', pages:320, downloads:4820, plan:'free', cat:'tiu', size:'12.5 MB', year:2026 },
+  { id:2, title:'Master TWK – Wawasan Kebangsaan (104 Soal)', desc:'Panduan lengkap TWK: Pancasila, UUD 1945, Bhinneka Tunggal Ika, NKRI, dan Nasionalisme dengan kunci jawaban.', emoji:'🏛️', bg:'#ECFDF5', pages:218, downloads:3650, plan:'free', cat:'twk', size:'8.2 MB', year:2026 },
+  { id:3, title:'Buku Pintar TKP CPNS (47 Paket HOTS)', desc:'Strategi pengerjaan TKP dengan bobot nilai 1-5. Analisis studi kasus dan etika pelayanan ASN.', emoji:'🧠', bg:'#FEF3C7', pages:185, downloads:2980, plan:'pro', cat:'tkp', size:'7.1 MB', year:2026 },
+  { id:4, title:'Simulasi CAT BKN Lengkap', desc:'50 paket simulasi CAT BKN dengan 100 soal per paket. Dilengkapi timer dan passing grade.', emoji:'🖥️', bg:'#F3E8FF', pages:450, downloads:5120, plan:'pro', cat:'cpns', size:'18.4 MB', year:2026 },
+  { id:5, title:'Strategi Lulus CPNS 30 Hari Khatam', desc:'Panduan belajar terstruktur per hari 3-5 bentuk soal sampai tuntas.', emoji:'🎯', bg:'#FEE2E2', pages:95, downloads:7230, plan:'free', cat:'cpns', size:'4.8 MB', year:2026 },
+  { id:6, title:'Bank Soal TNI – Akademi & Bintara', desc:'Bank soal khusus seleksi TNI: matematika dasar, pengetahuan umum, dan wawasan kebangsaan militer.', emoji:'⚔️', bg:'#FEF3C7', pages:265, downloads:1840, plan:'pro', cat:'tni', size:'10.2 MB', year:2026 },
+  { id:7, title:'Panduan Seleksi POLRI Akpol & Bintara', desc:'Materi lengkap seleksi POLRI: tes akademik, psikologi, dan wawasan kebangsaan kepolisian.', emoji:'👮', bg:'#ECFDF5', pages:230, downloads:2110, plan:'pro', cat:'polri', size:'9.5 MB', year:2026 },
+  { id:8, title:'Sukses Masuk PKN STAN & Kedinasan', desc:'Strategi khusus seleksi STAN & IPDN: materi kuantitatif, penalaran analitis, dan wawasan umum.', emoji:'🎓', bg:'#EFF6FF', pages:198, downloads:3450, plan:'premium', cat:'kedinasan', size:'8.8 MB', year:2026 },
+  { id:9, title:'Master Deret & Logika Angka HOTS', desc:'Khusus 20 bentuk soal TIU deret angka, huruf, dan matriks kotak dengan 300+ trik pengerjaan kilat.', emoji:'🔢', bg:'#EFF6FF', pages:155, downloads:2760, plan:'pro', cat:'tiu', size:'6.3 MB', year:2026 },
+  { id:10, title:'Rumus Cepat Matematika CPNS', desc:'Kumpulan rumus shortcut untuk soal TIU matematika. Kuasai dalam 7 hari!', emoji:'➕', bg:'#ECFDF5', pages:88, downloads:4120, plan:'free', cat:'tiu', size:'3.5 MB', year:2026 },
+  { id:11, title:'Panduan Masuk IPDN & STIN', desc:'Materi lengkap seleksi IPDN & STIN: TPA, TKD, dan wawasan intelijen/pemerintahan.', emoji:'🏛️', bg:'#FEE2E2', pages:210, downloads:1560, plan:'premium', cat:'kedinasan', size:'9.1 MB', year:2026 },
+  { id:12, title:'500 Soal TKP + Kunci Jawaban Lengkap', desc:'500 soal TKP pilihan dengan kunci jawaban dan analisis skor skala 1-5.', emoji:'💡', bg:'#F3E8FF', pages:245, downloads:3880, plan:'pro', cat:'tkp', size:'11.2 MB', year:2026 }
+];
+
+let ebooks = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!auth.requireAdmin()) return;
+
+  ebooks = storage.get('ebooks');
+  if (!ebooks || ebooks.length === 0) {
+    ebooks = DEFAULT_EBOOKS;
+    storage.set('ebooks', ebooks);
+  }
+
+  updateStats();
+  renderEbookTable(ebooks);
+});
+
+function updateStats() {
+  document.getElementById('statTotalEbooks').textContent = ebooks.length;
+  const dlTotal = ebooks.reduce((sum, e) => sum + (e.downloads || 0), 0);
+  document.getElementById('statTotalDownloads').textContent = dlTotal.toLocaleString('id-ID');
+  document.getElementById('statFreeEbooks').textContent = ebooks.filter(e => e.plan === 'free').length;
+  document.getElementById('statPremiumEbooks').textContent = ebooks.filter(e => e.plan !== 'free').length;
+}
+
+function renderEbookTable(list) {
+  const tbody = document.getElementById('ebookTableBody');
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2.5rem;color:var(--gray-400)">Tidak ada e-book yang cocok.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((e, idx) => {
+    const planBadges = {
+      free: '<span class="badge badge-gray">GRATIS</span>',
+      pro: '<span class="badge badge-primary">PRO</span>',
+      premium: '<span class="badge badge-warning">VIP</span>'
+    };
+
+    return `
+      <tr>
+        <td style="font-size:0.8rem;color:var(--gray-400)">${idx + 1}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.75rem">
+            <div style="font-size:1.5rem;background:var(--gray-100);width:40px;height:40px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center">${e.emoji || '📚'}</div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;color:var(--gray-900)">${e.title}</div>
+              <div style="font-size:0.78rem;color:var(--gray-500);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.desc}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge badge-secondary" style="text-transform:uppercase">${e.cat}</span></td>
+        <td>${planBadges[e.plan] || planBadges.free}</td>
+        <td style="font-size:0.82rem;color:var(--gray-600)">${e.pages} hlm · ${e.size}</td>
+        <td style="font-size:0.85rem;font-weight:600">${(e.downloads || 0).toLocaleString('id-ID')}</td>
+        <td style="font-size:0.82rem;color:var(--gray-500)">${e.year || 2026}</td>
+        <td style="text-align:right">
+          <div style="display:flex;gap:0.4rem;justify-content:flex-end">
+            <button onclick="openEditEbookModal(${e.id})" class="btn btn-secondary btn-sm" style="padding:0.25rem 0.6rem;font-size:0.75rem">Edit</button>
+            <button onclick="deleteEbook(${e.id})" class="btn btn-danger btn-sm" style="padding:0.25rem 0.6rem;font-size:0.75rem">Hapus</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterEbooksAdmin() {
+  const q = document.getElementById('searchEbook').value.toLowerCase();
+  const cat = document.getElementById('filterCat').value;
+  const plan = document.getElementById('filterPlan').value;
+
+  const filtered = ebooks.filter(e => {
+    return (!q || e.title.toLowerCase().includes(q) || e.desc.toLowerCase().includes(q))
+      && (!cat || e.cat === cat)
+      && (!plan || e.plan === plan);
+  });
+
+  renderEbookTable(filtered);
+}
+
+function openAddEbookModal() {
+  document.getElementById('modalEbookTitle').textContent = 'Tambah E-Book Baru';
+  document.getElementById('editEbookId').value = '';
+  document.getElementById('ebookForm').reset();
+  document.getElementById('ebookEmoji').value = '📚';
+  document.getElementById('ebookPages').value = 150;
+  document.getElementById('ebookSize').value = '7.5 MB';
+  openModal('ebookModal');
+}
+
+function openEditEbookModal(id) {
+  const item = ebooks.find(e => e.id === id);
+  if (!item) return;
+
+  document.getElementById('modalEbookTitle').textContent = 'Edit E-Book';
+  document.getElementById('editEbookId').value = item.id;
+  document.getElementById('ebookTitle').value = item.title;
+  document.getElementById('ebookDesc').value = item.desc;
+  document.getElementById('ebookCat').value = item.cat;
+  document.getElementById('ebookPlan').value = item.plan;
+  document.getElementById('ebookPages').value = item.pages;
+  document.getElementById('ebookSize').value = item.size;
+  document.getElementById('ebookEmoji').value = item.emoji || '📚';
+  document.getElementById('ebookUrl').value = item.url || '#';
+
+  openModal('ebookModal');
+}
+
+function saveEbook(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editEbookId').value;
+  const title = document.getElementById('ebookTitle').value.trim();
+  const desc = document.getElementById('ebookDesc').value.trim();
+  const cat = document.getElementById('ebookCat').value;
+  const plan = document.getElementById('ebookPlan').value;
+  const pages = parseInt(document.getElementById('ebookPages').value) || 100;
+  const size = document.getElementById('ebookSize').value.trim() || '5.0 MB';
+  const emoji = document.getElementById('ebookEmoji').value.trim() || '📚';
+  const url = document.getElementById('ebookUrl').value.trim() || '#';
+
+  if (editId) {
+    // Update
+    const idx = ebooks.findIndex(e => e.id == editId);
+    if (idx !== -1) {
+      ebooks[idx] = { ...ebooks[idx], title, desc, cat, plan, pages, size, emoji, url };
+      showToast('E-book berhasil diperbarui!', 'success');
+    }
+  } else {
+    // Insert new
+    const newId = Date.now();
+    ebooks.unshift({
+      id: newId,
+      title,
+      desc,
+      cat,
+      plan,
+      pages,
+      size,
+      emoji,
+      url,
+      downloads: 0,
+      year: 2026,
+      bg: '#EFF6FF'
+    });
+    showToast('E-book baru berhasil ditambahkan!', 'success');
+  }
+
+  storage.set('ebooks', ebooks);
+  closeModal('ebookModal');
+  updateStats();
+  filterEbooksAdmin();
+}
+
+function deleteEbook(id) {
+  if (!confirm('Yakin ingin menghapus e-book ini dari katalog siswa?')) return;
+  ebooks = ebooks.filter(e => e.id !== id);
+  storage.set('ebooks', ebooks);
+  updateStats();
+  filterEbooksAdmin();
+  showToast('E-book berhasil dihapus', 'info');
+}
+
+function resetDefaultEbooks() {
+  if (!confirm('Reset semua data e-book ke daftar default bawaan?')) return;
+  ebooks = DEFAULT_EBOOKS;
+  storage.set('ebooks', ebooks);
+  updateStats();
+  filterEbooksAdmin();
+  showToast('Katalog e-book direset ke default', 'success');
+}
+</script>
+</body>
+</html>

@@ -69,7 +69,9 @@ function getPgPool() {
     ssl: isLocal ? false : { rejectUnauthorized: false },
     max: IS_VERCEL ? 5 : 15,
     idleTimeoutMillis: 10000,
-    connectionTimeoutMillis: 10000
+    connectionTimeoutMillis: 10000,
+    statement_timeout: 10000,
+    idle_in_transaction_session_timeout: 10000
   });
   pgPool.on('error', err => {
     console.error('Unexpected Postgres pool error:', err.message);
@@ -339,11 +341,25 @@ async function initDatabase() {
         if (batch.length > 0) {
           if (USE_POSTGRES) {
             const client = await getPgPool().connect();
-            const pgInsertSql = toPgSql(insertQSql);
             try {
               await client.query('BEGIN');
-              for (const b of batch) {
-                await client.query(pgInsertSql, b.params);
+              const chunkSize = 100;
+              for (let i = 0; i < batch.length; i += chunkSize) {
+                const chunk = batch.slice(i, i + chunkSize);
+                const flatParams = [];
+                const valueGroups = chunk.map((b, rowIdx) => {
+                  const base = rowIdx * 12;
+                  flatParams.push(...b.params);
+                  return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9}, $${base + 10}, $${base + 11}, $${base + 12})`;
+                });
+                await client.query(
+                  `INSERT INTO questions (
+                    external_id, category, sub_category, sub_category_label, difficulty,
+                    text, options_json, correct, scores_json, points, explanation, steps_json
+                  ) VALUES ${valueGroups.join(', ')}
+                  ON CONFLICT (external_id) DO NOTHING`,
+                  flatParams
+                );
               }
               await client.query('COMMIT');
             } catch (e) {

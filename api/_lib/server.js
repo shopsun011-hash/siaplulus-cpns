@@ -187,13 +187,15 @@ function readBody(req, maxBytes = 1024 * 1024) {
   });
 }
 
+const USER_PUBLIC_COLS = 'id, name, email, phone, role, plan, target, origin, active, expiry, join_date';
+
 async function getAuthUser(req) {
   const authHeader = (req.headers && req.headers['authorization']) || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
   if (!token) return null;
   const decoded = verifyToken(token);
   if (!decoded || !decoded.id) return null;
-  const row = await queryOne(`SELECT * FROM users WHERE id = ?`, [decoded.id]);
+  const row = await queryOne(`SELECT ${USER_PUBLIC_COLS} FROM users WHERE id = ?`, [decoded.id]);
   if (!row || !row.active) return null;
   return row;
 }
@@ -432,22 +434,36 @@ async function handleApi(req, res, urlObj) {
     }
 
     if (pathname === '/api/admin/stats' && method === 'GET') {
-      const totalUsers = Number((await queryOne(`SELECT COUNT(*) AS c FROM users`))?.c || 0);
-      const proUsers = Number((await queryOne(`SELECT COUNT(*) AS c FROM users WHERE plan IN ('pro','premium')`))?.c || 0);
-      const freeUsers = Number((await queryOne(`SELECT COUNT(*) AS c FROM users WHERE plan = 'free'`))?.c || 0);
-      const totalQuestions = Number((await queryOne(`SELECT COUNT(*) AS c FROM questions`))?.c || 0);
-      const totalEbooks = Number((await queryOne(`SELECT COUNT(*) AS c FROM ebooks`))?.c || 0);
-      const totalTryouts = Number((await queryOne(`SELECT COUNT(*) AS c FROM tryout_history`))?.c || 0);
-      const pendingPayments = Number((await queryOne(`SELECT COUNT(*) AS c FROM payment_requests WHERE status = 'pending'`))?.c || 0);
-      const recentUsers = (await queryAll(`SELECT * FROM users ORDER BY id DESC LIMIT 5`)).map(sanitizeUser);
+      const [userAgg, qRow, ebRow, toRow, payRow, recentRows] = await Promise.all([
+        queryOne(`
+          SELECT
+            COUNT(*) AS total_users,
+            COALESCE(SUM(CASE WHEN plan IN ('pro','premium') THEN 1 ELSE 0 END), 0) AS pro_users,
+            COALESCE(SUM(CASE WHEN plan = 'free' THEN 1 ELSE 0 END), 0) AS free_users
+          FROM users
+        `),
+        queryOne(`SELECT COUNT(*) AS c FROM questions`),
+        queryOne(`SELECT COUNT(*) AS c FROM ebooks`),
+        queryOne(`SELECT COUNT(*) AS c FROM tryout_history`),
+        queryOne(`SELECT COUNT(*) AS c FROM payment_requests WHERE status = 'pending'`),
+        queryAll(`SELECT ${USER_PUBLIC_COLS} FROM users ORDER BY id DESC LIMIT 5`)
+      ]);
       return sendJson(req, res, 200, {
-        totalUsers, proUsers, freeUsers, totalQuestions, totalEbooks, totalTryouts, pendingPayments, recentUsers
+        totalUsers: Number(userAgg?.total_users || 0),
+        proUsers: Number(userAgg?.pro_users || 0),
+        freeUsers: Number(userAgg?.free_users || 0),
+        totalQuestions: Number(qRow?.c || 0),
+        totalEbooks: Number(ebRow?.c || 0),
+        totalTryouts: Number(toRow?.c || 0),
+        pendingPayments: Number(payRow?.c || 0),
+        recentUsers: recentRows.map(sanitizeUser)
       });
     }
 
     if (pathname === '/api/admin/users' && method === 'GET') {
       const page = Math.max(1, parseInt(urlObj.searchParams.get('page') || '1', 10));
       const limit = Math.min(100, Math.max(1, parseInt(urlObj.searchParams.get('limit') || '25', 10)));
+      const cursor = parseInt(urlObj.searchParams.get('cursor') || '0', 10);
       const q = (urlObj.searchParams.get('q') || '').trim().toLowerCase();
       const plan = (urlObj.searchParams.get('plan') || '').trim();
       const status = urlObj.searchParams.get('status');
@@ -466,14 +482,35 @@ async function handleApi(req, res, urlObj) {
         where.push(`active = ?`);
         params.push(parseInt(status, 10));
       }
-      const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-      const total = Number((await queryOne(`SELECT COUNT(*) AS c FROM users ${whereSql}`, params))?.c || 0);
-      const offset = (page - 1) * limit;
-      const rows = await queryAll(`SELECT * FROM users ${whereSql} ORDER BY id DESC LIMIT ? OFFSET ?`, [...params, limit, offset]);
+      const countWhereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+      const rowWhere = [...where];
+      const rowParams = [...params];
+
+      let sqlTail = '';
+      if (cursor > 0) {
+        rowWhere.push(`id < ?`);
+        rowParams.push(cursor);
+        sqlTail = `ORDER BY id DESC LIMIT ?`;
+        rowParams.push(limit);
+      } else {
+        const offset = (page - 1) * limit;
+        sqlTail = `ORDER BY id DESC LIMIT ? OFFSET ?`;
+        rowParams.push(limit, offset);
+      }
+      const rowWhereSql = rowWhere.length ? `WHERE ${rowWhere.join(' AND ')}` : '';
+
+      const [totalRow, rows] = await Promise.all([
+        queryOne(`SELECT COUNT(*) AS c FROM users ${countWhereSql}`, params),
+        queryAll(`SELECT ${USER_PUBLIC_COLS} FROM users ${rowWhereSql} ${sqlTail}`, rowParams)
+      ]);
+      const total = Number(totalRow?.c || 0);
+      const users = rows.map(sanitizeUser);
+      const nextCursor = users.length === limit ? users[users.length - 1].id : null;
       return sendJson(req, res, 200, {
-        users: rows.map(sanitizeUser),
+        users,
         total,
         page,
+        nextCursor,
         totalPages: Math.max(1, Math.ceil(total / limit))
       });
     }
@@ -594,19 +631,28 @@ async function handleApi(req, res, urlObj) {
     }
 
     if (pathname === '/api/admin/laporan' && method === 'GET') {
-      const totalTO = Number((await queryOne(`SELECT COUNT(*) AS c FROM tryout_history`))?.c || 0);
-      const avgScore = Math.round(Number((await queryOne(`SELECT COALESCE(AVG(score), 0) AS a FROM tryout_history`))?.a || 0));
-      const passedCount = Number((await queryOne(`SELECT COUNT(*) AS c FROM tryout_history WHERE passed = 1`))?.c || 0);
+      const [agg, topUsersRaw] = await Promise.all([
+        queryOne(`
+          SELECT
+            COUNT(*) AS total_to,
+            COALESCE(AVG(score), 0) AS avg_score,
+            COALESCE(SUM(CASE WHEN passed = 1 THEN 1 ELSE 0 END), 0) AS passed_count
+          FROM tryout_history
+        `),
+        queryAll(`
+          SELECT u.id, u.name, u.email, u.plan, COUNT(h.id) AS total_to, COALESCE(ROUND(AVG(h.score)), 0) AS avg_score
+          FROM users u
+          LEFT JOIN tryout_history h ON h.user_id = u.id
+          WHERE u.role != 'admin'
+          GROUP BY u.id, u.name, u.email, u.plan
+          ORDER BY total_to DESC, avg_score DESC
+          LIMIT 20
+        `)
+      ]);
+      const totalTO = Number(agg?.total_to || 0);
+      const avgScore = Math.round(Number(agg?.avg_score || 0));
+      const passedCount = Number(agg?.passed_count || 0);
       const passRate = totalTO > 0 ? Math.round((passedCount / totalTO) * 100) : 0;
-      const topUsersRaw = await queryAll(`
-        SELECT u.id, u.name, u.email, u.plan, COUNT(h.id) AS total_to, COALESCE(ROUND(AVG(h.score)), 0) AS avg_score
-        FROM users u
-        LEFT JOIN tryout_history h ON h.user_id = u.id
-        WHERE u.role != 'admin'
-        GROUP BY u.id, u.name, u.email, u.plan
-        ORDER BY total_to DESC, avg_score DESC
-        LIMIT 20
-      `);
       const topUsers = topUsersRaw.map(u => ({
         id: Number(u.id),
         name: u.name,

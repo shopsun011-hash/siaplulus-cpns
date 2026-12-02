@@ -4,11 +4,28 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const IS_VERCEL = !!process.env.VERCEL;
+
+// 1. Supabase / PostgreSQL detection (supports Vercel Supabase integration + custom env)
+const POSTGRES_URL = (
+  process.env.SUPABASE_DB_URL ||
+  process.env.POSTGRES_URL ||
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.POSTGRES_URL_NON_POOLING ||
+  ''
+).trim();
+const USE_POSTGRES = Boolean(POSTGRES_URL && /^postgres(ql)?:\/\//i.test(POSTGRES_URL));
+
+// 2. Turso libSQL detection (optional alternative)
 const TURSO_URL = process.env.TURSO_DATABASE_URL
   ? process.env.TURSO_DATABASE_URL.replace(/^libsql:\/\//i, 'https://').replace(/\/$/, '')
   : '';
 const TURSO_TOKEN = process.env.TURSO_AUTH_TOKEN || '';
-const USE_TURSO = Boolean(TURSO_URL && TURSO_TOKEN);
+const USE_TURSO = !USE_POSTGRES && Boolean(TURSO_URL && TURSO_TOKEN);
+
+const DB_DRIVER = USE_POSTGRES
+  ? 'supabase-postgres'
+  : (USE_TURSO ? 'turso-libsql' : (IS_VERCEL ? 'sqlite-tmp-ephemeral' : 'sqlite-wal'));
 
 // ===== PASSWORD HASHING (SCRYPT) =====
 function hashPassword(password) {
@@ -26,7 +43,77 @@ function verifyPassword(password, storedHash) {
   return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
 
-// ===== DATABASE DRIVER ABSTRACTION (LOCAL SQLITE / TURSO HTTP) =====
+// ===== POSTGRESQL / SUPABASE DRIVER =====
+let pgPool = null;
+
+function sanitizePgUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    u.searchParams.delete('sslmode');
+    u.searchParams.delete('supa');
+    return {
+      connectionString: u.toString(),
+      isLocal: ['localhost', '127.0.0.1', '::1'].includes(u.hostname)
+    };
+  } catch {
+    return { connectionString: rawUrl, isLocal: false };
+  }
+}
+
+function getPgPool() {
+  if (pgPool) return pgPool;
+  const { Pool } = require('pg');
+  const { connectionString, isLocal } = sanitizePgUrl(POSTGRES_URL);
+  pgPool = new Pool({
+    connectionString,
+    ssl: isLocal ? false : { rejectUnauthorized: false },
+    max: IS_VERCEL ? 5 : 15,
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000
+  });
+  pgPool.on('error', err => {
+    console.error('Unexpected Postgres pool error:', err.message);
+  });
+  return pgPool;
+}
+
+// Convert ? placeholders (outside single-quoted strings) to $1, $2, ...
+function toPgSql(sql, { returningId = false } = {}) {
+  let out = '';
+  let idx = 1;
+  let inSingleQuote = false;
+
+  for (let i = 0; i < sql.length; i++) {
+    const ch = sql[i];
+    if (ch === "'") {
+      out += ch;
+      if (inSingleQuote && sql[i + 1] === "'") {
+        out += "'";
+        i++;
+      } else {
+        inSingleQuote = !inSingleQuote;
+      }
+    } else if (ch === '?' && !inSingleQuote) {
+      out += `$${idx++}`;
+    } else {
+      out += ch;
+    }
+  }
+
+  out = out.replace(/datetime\('now'\)/gi, 'NOW()');
+
+  if (
+    returningId &&
+    /^\s*INSERT\s+INTO\s+(users|questions|tryout_history|ebooks|payment_requests)\b/i.test(out) &&
+    !/\bRETURNING\b/i.test(out)
+  ) {
+    out = out.replace(/;\s*$/, '') + ' RETURNING id';
+  }
+
+  return out;
+}
+
+// ===== LOCAL SQLITE DRIVER =====
 let localDb = null;
 
 function getLocalDb() {
@@ -52,6 +139,7 @@ function getLocalDb() {
   return localDb;
 }
 
+// ===== TURSO HTTP DRIVER =====
 function encodeTursoArg(v) {
   if (v === null || v === undefined) return { type: 'null' };
   if (typeof v === 'boolean') return { type: 'integer', value: v ? '1' : '0' };
@@ -115,7 +203,12 @@ async function tursoPipeline(statements) {
   return out;
 }
 
+// ===== UNIFIED QUERY API =====
 async function queryAll(sql, params = []) {
+  if (USE_POSTGRES) {
+    const res = await getPgPool().query(toPgSql(sql), params);
+    return res.rows;
+  }
   if (USE_TURSO) {
     const [res] = await tursoPipeline([{ sql, params }]);
     return res.rows;
@@ -124,6 +217,10 @@ async function queryAll(sql, params = []) {
 }
 
 async function queryOne(sql, params = []) {
+  if (USE_POSTGRES) {
+    const res = await getPgPool().query(toPgSql(sql), params);
+    return res.rows[0] || null;
+  }
   if (USE_TURSO) {
     const [res] = await tursoPipeline([{ sql, params }]);
     return res.rows[0] || null;
@@ -132,6 +229,11 @@ async function queryOne(sql, params = []) {
 }
 
 async function execute(sql, params = []) {
+  if (USE_POSTGRES) {
+    const res = await getPgPool().query(toPgSql(sql, { returningId: true }), params);
+    const id = res.rows && res.rows[0] && res.rows[0].id != null ? Number(res.rows[0].id) : null;
+    return { changes: res.rowCount || 0, lastInsertRowid: id };
+  }
   if (USE_TURSO) {
     const [res] = await tursoPipeline([{ sql, params }]);
     return { changes: res.changes, lastInsertRowid: res.lastInsertRowid };
@@ -146,16 +248,20 @@ let initPromise = null;
 async function initDatabase() {
   if (initPromise) return initPromise;
   initPromise = (async () => {
-    const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-    const stmts = schemaSql
-      .split(';')
-      .map(s => s.replace(/--.*$/gm, '').trim())
-      .filter(Boolean);
-
-    if (USE_TURSO) {
-      await tursoPipeline(stmts.map(sql => ({ sql, params: [] })));
+    if (USE_POSTGRES) {
+      const pgSchema = fs.readFileSync(path.join(__dirname, 'schema-supabase.sql'), 'utf8');
+      await getPgPool().query(pgSchema);
     } else {
-      getLocalDb().exec(schemaSql);
+      const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+      if (USE_TURSO) {
+        const stmts = schemaSql
+          .split(';')
+          .map(s => s.replace(/--.*$/gm, '').trim())
+          .filter(Boolean);
+        await tursoPipeline(stmts.map(sql => ({ sql, params: [] })));
+      } else {
+        getLocalDb().exec(schemaSql);
+      }
     }
 
     // 1. Seed / Sync Admin & Demo Users
@@ -165,7 +271,8 @@ async function initDatabase() {
     if (!existingAdmin) {
       await execute(
         `INSERT INTO users (name, email, phone, password_hash, role, plan, active, join_date)
-         VALUES (?, ?, ?, ?, 'admin', 'premium', 1, '2024-01-01')`,
+         VALUES (?, ?, ?, ?, 'admin', 'premium', 1, '2024-01-01')
+         ON CONFLICT (email) DO NOTHING`,
         ['Admin Awal', adminEmail, '082292958132', hashPassword('Awalweb123')]
       );
     } else if (existingAdmin.email !== adminEmail) {
@@ -178,13 +285,15 @@ async function initDatabase() {
     const userCountRow = await queryOne(`SELECT COUNT(*) AS cnt FROM users`);
     if (Number(userCountRow?.cnt || 0) <= 1) {
       await execute(
-        `INSERT OR IGNORE INTO users (name, email, phone, password_hash, role, plan, active, expiry, join_date)
-         VALUES (?, ?, ?, ?, 'user', 'pro', 1, '2027-03-15', '2024-03-15')`,
+        `INSERT INTO users (name, email, phone, password_hash, role, plan, active, expiry, join_date)
+         VALUES (?, ?, ?, ?, 'user', 'pro', 1, '2027-03-15', '2024-03-15')
+         ON CONFLICT (email) DO NOTHING`,
         ['Budi Santoso', 'budi@email.com', '081234567890', hashPassword('user123')]
       );
       await execute(
-        `INSERT OR IGNORE INTO users (name, email, phone, password_hash, role, plan, active, expiry, join_date)
-         VALUES (?, ?, ?, ?, 'user', 'free', 1, NULL, '2024-04-01')`,
+        `INSERT INTO users (name, email, phone, password_hash, role, plan, active, expiry, join_date)
+         VALUES (?, ?, ?, ?, 'user', 'free', 1, NULL, '2024-04-01')
+         ON CONFLICT (email) DO NOTHING`,
         ['Siti Rahma', 'siti@email.com', '081987654321', hashPassword('user123')]
       );
     }
@@ -199,13 +308,16 @@ async function initDatabase() {
         new Function('window', qCode)(win);
         const bank = win.QUESTION_BANK || {};
         const batch = [];
+        const insertQSql = `INSERT INTO questions (
+          external_id, category, sub_category, sub_category_label, difficulty,
+          text, options_json, correct, scores_json, points, explanation, steps_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (external_id) DO NOTHING`;
+
         ['tiu', 'twk', 'tkp'].forEach(cat => {
           (bank[cat] || []).forEach(q => {
             batch.push({
-              sql: `INSERT OR IGNORE INTO questions (
-                external_id, category, sub_category, sub_category_label, difficulty,
-                text, options_json, correct, scores_json, points, explanation, steps_json
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              sql: insertQSql,
               params: [
                 q.id || `${cat}-${Date.now()}-${Math.random()}`,
                 cat,
@@ -223,8 +335,24 @@ async function initDatabase() {
             });
           });
         });
+
         if (batch.length > 0) {
-          if (USE_TURSO) {
+          if (USE_POSTGRES) {
+            const client = await getPgPool().connect();
+            const pgInsertSql = toPgSql(insertQSql);
+            try {
+              await client.query('BEGIN');
+              for (const b of batch) {
+                await client.query(pgInsertSql, b.params);
+              }
+              await client.query('COMMIT');
+            } catch (e) {
+              await client.query('ROLLBACK');
+              throw e;
+            } finally {
+              client.release();
+            }
+          } else if (USE_TURSO) {
             await tursoPipeline(batch);
           } else {
             const db = getLocalDb();
@@ -282,8 +410,11 @@ function sanitizeUser(row) {
 }
 
 module.exports = {
+  USE_POSTGRES,
   USE_TURSO,
   IS_VERCEL,
+  DB_DRIVER,
+  toPgSql,
   initDatabase,
   queryAll,
   queryOne,

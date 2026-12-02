@@ -4,7 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const {
-  USE_TURSO,
+  DB_DRIVER,
   IS_VERCEL,
   initDatabase,
   queryAll,
@@ -217,7 +217,7 @@ async function handleApi(req, res, urlObj) {
     return sendJson(req, res, 200, {
       ok: true,
       users: Number(row?.cnt || 0),
-      db: USE_TURSO ? 'turso-libsql' : (IS_VERCEL ? 'sqlite-tmp-ephemeral' : 'sqlite-wal')
+      db: DB_DRIVER
     });
   }
 
@@ -330,8 +330,8 @@ async function handleApi(req, res, urlObj) {
     if (!dls.includes(ebookId)) dls.push(ebookId);
     await execute(
       `INSERT INTO user_progress (user_id, ebooks_downloaded_json, updated_at)
-       VALUES (?, ?, datetime('now'))
-       ON CONFLICT(user_id) DO UPDATE SET ebooks_downloaded_json = excluded.ebooks_downloaded_json, updated_at = datetime('now')`,
+       VALUES (?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id) DO UPDATE SET ebooks_downloaded_json = excluded.ebooks_downloaded_json, updated_at = CURRENT_TIMESTAMP`,
       [row.id, JSON.stringify(dls)]
     );
 
@@ -405,8 +405,8 @@ async function handleApi(req, res, urlObj) {
     const done = Array.isArray(b.done) ? b.done : [];
     await execute(
       `INSERT INTO user_progress (user_id, program30_done_json, updated_at)
-       VALUES (?, ?, datetime('now'))
-       ON CONFLICT(user_id) DO UPDATE SET program30_done_json = excluded.program30_done_json, updated_at = datetime('now')`,
+       VALUES (?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id) DO UPDATE SET program30_done_json = excluded.program30_done_json, updated_at = CURRENT_TIMESTAMP`,
       [row.id, JSON.stringify(done)]
     );
     return sendJson(req, res, 200, { ok: true, done });
@@ -507,7 +507,7 @@ async function handleApi(req, res, urlObj) {
       const expStr = d.toISOString().split('T')[0];
 
       await execute(`UPDATE users SET plan = 'pro', expiry = ?, active = 1 WHERE id = ?`, [expStr, uid]);
-      await execute(`UPDATE payment_requests SET status = 'approved', approved_at = datetime('now') WHERE user_id = ? AND status = 'pending'`, [uid]);
+      await execute(`UPDATE payment_requests SET status = 'approved', approved_at = CURRENT_TIMESTAMP WHERE user_id = ? AND status = 'pending'`, [uid]);
 
       const updated = await queryOne(`SELECT * FROM users WHERE id = ?`, [uid]);
       return sendJson(req, res, 200, { user: sanitizeUser(updated) });
@@ -598,15 +598,23 @@ async function handleApi(req, res, urlObj) {
       const avgScore = Math.round(Number((await queryOne(`SELECT COALESCE(AVG(score), 0) AS a FROM tryout_history`))?.a || 0));
       const passedCount = Number((await queryOne(`SELECT COUNT(*) AS c FROM tryout_history WHERE passed = 1`))?.c || 0);
       const passRate = totalTO > 0 ? Math.round((passedCount / totalTO) * 100) : 0;
-      const topUsers = await queryAll(`
-        SELECT u.id, u.name, u.email, u.plan, COUNT(h.id) AS total_to, ROUND(AVG(h.score)) AS avg_score
+      const topUsersRaw = await queryAll(`
+        SELECT u.id, u.name, u.email, u.plan, COUNT(h.id) AS total_to, COALESCE(ROUND(AVG(h.score)), 0) AS avg_score
         FROM users u
         LEFT JOIN tryout_history h ON h.user_id = u.id
         WHERE u.role != 'admin'
-        GROUP BY u.id
+        GROUP BY u.id, u.name, u.email, u.plan
         ORDER BY total_to DESC, avg_score DESC
         LIMIT 20
       `);
+      const topUsers = topUsersRaw.map(u => ({
+        id: Number(u.id),
+        name: u.name,
+        email: u.email,
+        plan: u.plan,
+        total_to: Number(u.total_to || 0),
+        avg_score: Number(u.avg_score || 0)
+      }));
       return sendJson(req, res, 200, { totalTO, avgScore, passRate, topUsers });
     }
   }
